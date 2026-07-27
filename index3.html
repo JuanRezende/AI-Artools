@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AXIS.PEN — Precisão que você sente</title>
+<meta name="description" content="Ponta de 0,3 mm, corpo em titânio Gr5 e sete sensores de pressão. A caneta calibrada para a curva da sua mão." />
+<meta name="theme-color" content="#FFFFFF" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23C084FC'%3E%3Cellipse cx='12' cy='6.4' rx='2.5' ry='5'/%3E%3Cellipse cx='12' cy='17.6' rx='2.5' ry='5'/%3E%3Cellipse cx='6.4' cy='12' rx='5' ry='2.5'/%3E%3Cellipse cx='17.6' cy='12' rx='5' ry='2.5'/%3E%3C/g%3E%3C/svg%3E" />
+
+<!--
+  ============================================================================
+  AXIS.PEN · HERO COM SCROLL DIRIGIDO (pin + scrub)
+  ============================================================================
+
+  ESTÉTICA
+  Todos os tokens (cor, tipografia, easing, raio, sombra, duração) saem de
+  assets/design_system7.html (Aura Design System v3) e estão declarados em
+  :root na seção 1. Nenhuma paleta ou tipografia inventada.
+
+  SEQUÊNCIA DE FRAMES
+  A caneta é desenhada quadro a quadro num <canvas>, não por video.currentTime
+  (que engasga no Safari e não é frame accurate). Os 192 frames saem de
+  assets/raw_files/Pen_writing_1080.mp4 (1920x1080, 24 fps, 8 s) com:
+
+      mkdir -p frames
+      ffmpeg -i assets/raw_files/Pen_writing_1080.mp4 \
+             -vf "crop=1920:1004:0:12,fps=24,scale=1440:-2" \
+             -q:v 4 frames/frame_%04d.jpg
+
+  Os dois lados do crop são necessários, não são enquadramento:
+    . as 12 primeiras linhas do vídeo trazem uma tarja de codificação (preto
+      puro nos frames 1 a 24) que vira um risco escuro no topo da mídia;
+    . as últimas ~64 linhas carregam a marca d'água "Veo" no canto direito.
+  Resultado: 192 arquivos de 1440x754 px, 7,6 MB no total.
+  Caminho esperado: frames/frame_0001.jpg ... frames/frame_0192.jpg
+
+  ARCO NARRATIVO DO TAKE (base da coreografia)
+      frames 001..050  caneta flutuando na diagonal, fundo branco infinito
+      frames 051..085  caneta na vertical sob feixes de luz (o hero shot)
+      frames 086..192  a mão escrevendo no caderno
+
+  A LEITURA É NÃO LINEAR: o ato vertical recebe 26% do scroll (contra os ~18%
+  de uma passagem linear). É nele que os callouts apontam para peças reais.
+
+  FALLBACK
+  Em telas pequenas e sob prefers-reduced-motion os frames não são baixados:
+  entra o <video> em autoplay muted loop e o layout vira coluna.
+  ============================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.css" />
+<link rel="preload" as="image" href="frames/frame_0001.jpg" />
+
+<style>
+/* ==========================================================================
+   1 · TOKENS  (extraídos de assets/design_system7.html)
+   ========================================================================== */
+:root{
+  /* --- Cor: base monocromática branco + stone --------------------------- */
+  --paper:#FFFFFF;             /* body background do DS                     */
+  --stone-light:#EAEAE5;       /* swatch "Stone Light" do DS                */
+  --ink:#1C1C1C;              /* swatch "Stone Dark", cor de texto do DS   */
+  --surface:#F5F5F5;           /* .hero-bg-container do DS                  */
+
+  --stone-50:#FAFAF9;  --stone-100:#F5F5F4; --stone-200:#E7E5E4;
+  --stone-300:#D6D3D1; --stone-400:#A8A29E; --stone-500:#78716C;
+  --stone-700:#44403C;
+
+  /* Acentos do DS (lista de componentes dark e o status pulsante do badge) */
+  --accent:#C084FC;
+  --accent-soft:rgba(192,132,252,0.16);
+  --live:#4ADE80;
+
+  /* --- Vidro e traço: tokens de .glass-card ----------------------------- */
+  --glass-bg:rgba(255,255,255,0.60);
+  --glass-bg-strong:rgba(255,255,255,0.90);
+  --glass-blur:12px;
+  --hairline:rgba(0,0,0,0.05);
+  --hairline-200:rgba(0,0,0,0.10);
+
+  /* --- Tipografia ------------------------------------------------------- */
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;
+
+  --fw-thin:100; --fw-light:300; --fw-regular:400;
+  --fw-medium:500; --fw-semibold:600; --fw-bold:700; --fw-black:900;
+
+  --track-tighter:-0.05em;   /* tracking-tighter dos displays               */
+  --track-wide:0.025em;
+  --track-widest:0.1em;      /* tracking-widest dos micro rótulos           */
+
+  --fs-micro:10px; --fs-xs:0.75rem; --fs-sm:0.875rem;
+  --fs-base:1rem;  --fs-lg:1.125rem; --fs-xl:1.25rem; --fs-2xl:1.5rem;
+
+  /* --- Espaçamento ------------------------------------------------------ */
+  --shell:1600px;            /* max-w-[1600px] do DS                        */
+  --pad-x:clamp(1.5rem,3.2vw,3.25rem);
+  --nav-y:1.25rem;           /* py-5 do DS                                  */
+  --gap-3:0.75rem; --gap-4:1rem; --gap-6:1.5rem; --gap-8:2rem;
+
+  /* --- Raio ------------------------------------------------------------- */
+  --r-lg:0.5rem; --r-xl:0.75rem; --r-2xl:1rem; --r-full:9999px;
+
+  /* --- Sombra ----------------------------------------------------------- */
+  --shadow-card:0 20px 40px -10px rgba(0,0,0,0.05);   /* .glass-card:hover  */
+
+  /* --- Movimento: a assinatura do DS ------------------------------------ */
+  --ease-signature:cubic-bezier(0.16,1,0.3,1);
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-in-out:cubic-bezier(0.65,0,0.35,1);
+
+  --dur-fast:0.5s;    /* .glass-card       */
+  --dur-glow:0.6s;    /* .btn-glow::after  */
+  --dur-nav:0.8s;     /* .nav-load         */
+  --dur-reveal:1s;    /* .reveal           */
+  --dur-text:1.2s;    /* .text-reveal      */
+  --dur-float:6s;     /* @keyframes float  */
+}
+
+/* ==========================================================================
+   2 · RESET E BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:var(--font-sans);
+  background-color:var(--paper);
+  color:var(--ink);
+  overflow-x:hidden;                 /* do DS */
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+::selection{background:var(--ink);color:var(--paper);}   /* selection do DS */
+
+img,video,canvas{display:block;max-width:100%;}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+a{color:inherit;text-decoration:none;}
+
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:var(--r-lg);}
+
+.u-sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.u-mono{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);
+  color:var(--stone-400);font-weight:var(--fw-medium);
+}
+
+/* ==========================================================================
+   3 · ATMOSFERA (fixa, atrás de tudo)
+   ========================================================================== */
+.atmos{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* Âncora de layout: centraliza e NUNCA é animada. Quem recebe transform do
+   GSAP é o filho. Ver a nota em .aperture-anchor: transform é propriedade
+   única, e deixar CSS e GSAP disputando a mesma é receita de bug.         */
+.atmos__anchor{
+  position:absolute;left:50%;top:50%;
+  transform:translate3d(-50%,-50%,0);
+  display:grid;place-items:center;
+}
+.atmos__glow{
+  width:min(108vh,1120px);aspect-ratio:1;
+  background:radial-gradient(circle at 50% 50%,
+              var(--accent-soft) 0%,
+              rgba(192,132,252,0.05) 38%,
+              rgba(192,132,252,0) 70%);
+  will-change:transform,opacity;
+}
+.atmos__glow--warm{
+  width:min(82vh,860px);
+  background:radial-gradient(circle at 50% 50%,
+              rgba(234,234,229,0.92) 0%,
+              rgba(245,245,245,0.40) 45%,
+              rgba(245,245,245,0) 72%);
+}
+
+#particles{position:absolute;inset:0;opacity:0.5;}
+
+/* Grain: feTurbulence embutido como data URI */
+.atmos__grain{
+  position:absolute;inset:0;opacity:0.033;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.atmos__vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 84% 76% at 50% 46%,
+              rgba(255,255,255,0) 58%, rgba(28,28,28,0.05) 100%);
+}
+
+/* Guia de grade de 12 colunas, herdado do "Grid Guide" do DS.
+   Fica quase invisível: é estrutura, não decoração.                        */
+.atmos__grid{
+  position:absolute;inset:0;
+  max-width:var(--shell);margin-inline:auto;
+  padding-inline:var(--pad-x);
+  display:grid;grid-template-columns:repeat(12,1fr);
+}
+.atmos__grid i{border-left:1px solid rgba(0,0,0,0.022);}
+.atmos__grid i:last-child{border-right:1px solid rgba(0,0,0,0.022);}
+
+.cursor-glow{
+  position:fixed;top:0;left:0;width:440px;height:440px;
+  margin:-220px 0 0 -220px;border-radius:var(--r-full);
+  pointer-events:none;z-index:1;opacity:0;
+  background:radial-gradient(circle at 50% 50%,
+              rgba(192,132,252,0.12) 0%, rgba(192,132,252,0) 68%);
+  will-change:transform,opacity;
+}
+
+/* ==========================================================================
+   4 · NAVBAR  (espelha o header do DS: fixo, hairline, vidro, .nav-load)
+   ========================================================================== */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:60;
+  border-bottom:1px solid var(--hairline);
+  background:rgba(255,255,255,0.80);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  opacity:0;transform:translate3d(0,-10px,0);
+  transition:opacity var(--dur-nav) var(--ease-out),
+             transform var(--dur-nav) var(--ease-out);
+}
+.nav.is-loaded{opacity:1;transform:translate3d(0,0,0);}
+.nav__inner{
+  max-width:var(--shell);margin-inline:auto;
+  padding:var(--nav-y) var(--pad-x);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--gap-8);
+}
+
+.brand{display:flex;align-items:center;gap:var(--gap-3);}
+.brand__mark{
+  width:24px;height:24px;color:var(--accent);flex:none;
+  transition:transform var(--dur-fast) var(--ease-signature);
+}
+.brand:hover .brand__mark{transform:rotate(90deg);}
+.brand__name{
+  font-size:var(--fs-lg);font-weight:var(--fw-bold);
+  letter-spacing:var(--track-tighter);
+}
+.brand__name span{font-weight:var(--fw-light);color:var(--stone-400);}
+
+.nav__menu{display:flex;align-items:center;gap:clamp(1.25rem,2.4vw,2.5rem);}
+.nav__link{
+  position:relative;padding-block:0.25rem;
+  font-size:var(--fs-xs);font-weight:var(--fw-medium);
+  letter-spacing:var(--track-wide);color:var(--ink);
+  transition:color var(--dur-fast) var(--ease-signature);
+}
+.nav__link::after{
+  content:'';position:absolute;left:0;bottom:0;width:100%;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:right;
+  transition:transform var(--dur-glow) var(--ease-signature);
+}
+.nav__link:hover{color:var(--stone-500);}
+.nav__link:hover::after{transform:scaleX(1);transform-origin:left;}
+
+.nav__actions{display:flex;align-items:center;gap:var(--gap-3);}
+
+.btn-ghost{
+  display:inline-flex;align-items:center;
+  padding:0.6rem 1.25rem;border-radius:var(--r-full);
+  border:1px solid var(--stone-300);
+  font-size:var(--fs-xs);font-weight:var(--fw-medium);
+  letter-spacing:var(--track-wide);
+  transition:background-color var(--dur-fast) var(--ease-signature),
+             border-color var(--dur-fast) var(--ease-signature);
+  will-change:transform;
+}
+.btn-ghost:hover{background:var(--stone-50);border-color:var(--stone-400);}
+
+.btn-solid{
+  position:relative;overflow:hidden;                 /* .btn-glow do DS */
+  display:inline-flex;align-items:center;gap:0.6rem;
+  padding:0.5rem 1.15rem;border-radius:var(--r-full);
+  background:var(--ink);color:var(--paper);
+  transition:background-color var(--dur-fast) var(--ease-signature);
+  will-change:transform;
+}
+.btn-solid::after{                                   /* .btn-glow::after */
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(255,255,255,0.40) 0%,rgba(255,255,255,0) 70%);
+  transform:scale(0);transition:transform var(--dur-glow) ease-out;
+  pointer-events:none;
+}
+.btn-solid:hover::after{transform:scale(1);}
+.btn-solid svg{width:17px;height:17px;flex:none;}
+.btn-solid__text{display:flex;flex-direction:column;line-height:1.15;text-align:left;}
+.btn-solid__over{
+  font-family:var(--font-mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:var(--track-widest);opacity:0.62;
+}
+.btn-solid__main{font-size:var(--fs-xs);font-weight:var(--fw-semibold);letter-spacing:var(--track-wide);}
+
+/* ==========================================================================
+   5 · HERO
+   ========================================================================== */
+.hero{
+  position:relative;
+  height:100svh;min-height:660px;
+  overflow:hidden;isolation:isolate;
+}
+.hero__grid{
+  position:relative;z-index:3;
+  height:100%;max-width:var(--shell);margin-inline:auto;
+  padding:calc(var(--nav-y) * 2 + 46px) var(--pad-x) clamp(2.5rem,6vh,4rem);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,0.82fr);
+  align-items:center;
+  column-gap:clamp(0.5rem,1.6vw,1.75rem);
+  pointer-events:none;
+}
+.hero__grid > *{pointer-events:auto;}
+
+/* --------------------------------------------------------------------------
+   5.1 · A ABERTURA (o palco central)
+
+   Diferente de dissolver a mídia no papel, aqui ela é enquadrada de
+   propósito: moldura de traço fino, cantos marcados como visor de câmera e
+   recorte duro. Isso libera o cover cheio (a caneta ocupa a moldura toda) e
+   dispensa a matemática de feather, porque a borda passa a ser desenho.
+   -------------------------------------------------------------------------- */
+/* Âncora de layout: centraliza a abertura e nunca é animada.
+
+   Não é firula de marcação. "transform" é uma propriedade só: se o CSS a usa
+   para centralizar (translate -50%,-50%) e o GSAP a usa para o parallax, os
+   dois disputam o mesmo slot, e o GSAP passa a depender de conseguir
+   recuperar os -50% da matriz computada. Separando em dois elementos, a
+   âncora posiciona e o filho anima: o conflito deixa de existir.          */
+.aperture-anchor{
+  position:absolute;inset:0;z-index:1;    /* full bleed: a mídia é o palco */
+}
+.aperture{
+  position:absolute;inset:0;
+  will-change:transform;
+}
+.aperture__frame{
+  position:absolute;inset:0;
+  overflow:hidden;
+  background:var(--paper);
+}
+.aperture__canvas,
+.aperture__video{
+  width:100%;height:100%;object-fit:cover;
+  /* Mesmo tratamento que o DS dá à mídia (.carousel-slide img): tira a cor e
+     clareia, para o take conversar com o branco da página. O brightness fica
+     em 1.05 e não no 1.1 do DS de propósito: em 1.1 o fundo desfocado do ato
+     final estoura para branco puro e a divisa parede/mesa vira um degrau. */
+  filter:grayscale(100%) contrast(1.06) brightness(1.05);
+}
+.aperture__video{display:none;}     /* só no caminho mobile */
+
+/* Wash derivado de .hero-overlay do DS, que existe lá exatamente por isto:
+   dar leitura ao texto sobre mídia full bleed.
+
+   Aqui ele é HORIZONTAL, e não vertical como no DS, porque a composição é de
+   três colunas: o texto vive nas bordas e a caneta no miolo. Um wash vertical
+   lavaria justamente a caneta.
+
+   As paradas são ancoradas na SHELL (calc a partir de 50%), não em % da
+   viewport. A diferença aparece em tela larga: a mídia é full bleed mas o
+   conteúdo trava em --shell centralizada, então uma parada em "19%" caminha
+   para fora junto com a borda da tela e abandona o subtítulo, enquanto
+   calc(50% - 500px) continua colado na coluna de texto em qualquer largura.
+   Os 500px e 255px saem da medição: a headline ocupa ~510px da shell e a
+   caneta na diagonal (o quadro mais largo do take) começa a ~545px dela.   */
+.aperture__wash{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(to right,
+      rgba(255,255,255,0.94) 0,
+      rgba(255,255,255,0.90) calc(50% - 500px),
+      rgba(255,255,255,0) calc(50% - 255px),
+      rgba(255,255,255,0) calc(50% + 255px),
+      rgba(255,255,255,0.90) calc(50% + 500px),
+      rgba(255,255,255,0.94) 100%),
+    /* faixa de baixo, só para a régua de HUD não disputar com a filmagem */
+    linear-gradient(to bottom,
+      rgba(255,255,255,0) 88%,
+      rgba(255,255,255,0.55) 100%);
+}
+
+/* --- callouts ------------------------------------------------------------
+   A referência usa contorno e texto brancos sobre produto escuro. Aqui a
+   filmagem é clara, então o mesmo desenho vai em ink, e o rótulo ganha um
+   chip de vidro (token .glass-card) para garantir contraste sobre um fundo
+   que muda a cada frame.                                                   */
+.aperture__hud{position:absolute;inset:0;pointer-events:none;z-index:4;}
+.aperture__lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.aperture__lines line{stroke:rgba(28,28,28,0.32);stroke-width:1;vector-effect:non-scaling-stroke;}
+
+.callout{
+  position:absolute;left:var(--bx);top:var(--by);
+  transform:translate3d(-50%,-50%,0);
+  opacity:0;will-change:transform,opacity;
+}
+.callout__box{
+  position:relative;width:82px;height:82px;
+  border:1px solid rgba(28,28,28,0.16);border-radius:2px;
+}
+.callout__box::before,
+.callout__box::after{content:'';position:absolute;width:10px;height:10px;border:1px solid var(--ink);}
+.callout__box::before{top:-1px;left:-1px;border-width:1px 0 0 1px;}
+.callout__box::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;}
+.callout__tick{position:absolute;width:10px;height:10px;border:1px solid var(--ink);}
+.callout__tick--tr{top:-1px;right:-1px;border-width:1px 1px 0 0;}
+.callout__tick--bl{bottom:-1px;left:-1px;border-width:0 0 1px 1px;}
+.callout__dot{
+  position:absolute;top:5px;left:5px;width:5px;height:5px;background:var(--accent);
+  animation:callout-pulse 2.6s var(--ease-in-out) infinite;
+}
+@keyframes callout-pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+.callout__label{
+  position:absolute;top:calc(100% + 8px);left:0;
+  display:inline-block;white-space:nowrap;
+  padding:0.3rem 0.5rem;border-radius:3px;
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--hairline);
+  font-family:var(--font-mono);font-size:9px;line-height:1.42;
+  font-weight:var(--fw-semibold);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--ink);
+}
+.callout--flip .callout__label{left:auto;right:0;text-align:right;}
+
+/* --------------------------------------------------------------------------
+   5.2 · Coluna esquerda
+   -------------------------------------------------------------------------- */
+.lede{position:relative;z-index:4;display:flex;flex-direction:column;align-items:flex-start;}
+
+.badge{
+  display:inline-flex;align-items:center;gap:0.6rem;
+  padding:0.34rem 0.85rem 0.34rem 0.4rem;
+  border:1px solid var(--stone-200);border-radius:var(--r-full);
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  margin-bottom:clamp(1.25rem,3.2vh,2.25rem);
+}
+.badge__faces{display:flex;}
+.badge__faces img{
+  width:23px;height:23px;border-radius:var(--r-full);
+  border:1.5px solid var(--paper);object-fit:cover;background:var(--stone-200);
+}
+.badge__faces img+img{margin-left:-8px;}
+.badge__text{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);
+  color:var(--stone-500);font-weight:var(--fw-medium);
+}
+.badge__live{
+  width:6px;height:6px;border-radius:var(--r-full);background:var(--live);flex:none;
+  animation:live-pulse 2s var(--ease-in-out) infinite;
+}
+@keyframes live-pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+.lede__title{
+  margin:0;
+  font-size:clamp(3.2rem,7.4vw,8.6rem);
+  line-height:0.855;
+  font-weight:var(--fw-black);
+  letter-spacing:var(--track-tighter);
+  text-transform:lowercase;color:var(--ink);
+  /* Encosta e sobrepõe levemente a mídia central, como na referência. O teto
+     de 155% cobre até 2560px: acima de --shell a coluna trava mas a fonte
+     continua subindo, e um teto curto forçaria quebra no meio da palavra.  */
+  width:max-content;max-width:155%;
+}
+/* As linhas são escritas à mão no HTML, nenhuma pode quebrar sozinha. Isso
+   importa porque o SplitText transforma cada linha e caractere em
+   inline-block, e aí o navegador ganha permissão de quebrar no meio da
+   palavra, coisa que texto normal nunca faz.                               */
+.lede__title .ln{display:block;white-space:nowrap;}
+
+/* Nenhum recorte na headline, de propósito.
+
+   A opção mask do SplitText embrulha cada linha num .ln-mask com
+   overflow:clip, e essa caixa é a caixa de LINHA, não a caixa de tinta dos
+   glifos. Com line-height 0.855 ela mede 101px para uma fonte de 118px, e
+   sobra glifo para fora dos quatro lados: o circunflexo de "você" saía
+   decepado no topo, a perna do "q" no rodapé, e as redondas finais (o, ê, e)
+   perdiam uma lasca no lado direito, porque a tinta de letra redonda em peso
+   pesado ultrapassa a largura de avanço.
+
+   Dava para remendar com padding em cada eixo, mas seria remendo: qualquer
+   troca de fonte, peso ou copy reabre o problema. Sem máscara, a classe
+   inteira de bug deixa de existir. O reveal continua com a easing e a
+   duração do design system, subindo com fade em vez de surgir por trás de
+   uma linha de corte.                                                      */
+
+.lede__sub{
+  margin:clamp(1.25rem,2.8vh,2rem) 0 0;
+  max-width:36ch;
+  font-size:clamp(0.95rem,1.05vw,var(--fs-lg));
+  line-height:1.55;font-weight:var(--fw-regular);color:var(--stone-500);
+}
+
+.cta{
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;gap:0.7rem;
+  margin-top:clamp(1.5rem,3.4vh,2.5rem);
+  padding:0.95rem 1.7rem;border-radius:var(--r-full);
+  background:var(--accent);color:var(--ink);
+  font-size:var(--fs-sm);font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-wide);
+  box-shadow:var(--shadow-card);
+  transition:box-shadow var(--dur-fast) var(--ease-signature);
+  will-change:transform;
+}
+.cta::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0) 70%);
+  transform:scale(0);transition:transform var(--dur-glow) ease-out;pointer-events:none;
+}
+.cta:hover::after{transform:scale(1);}
+.cta:hover{box-shadow:0 22px 46px -12px rgba(192,132,252,0.55);}
+.cta svg{width:16px;height:16px;transition:transform var(--dur-fast) var(--ease-signature);}
+.cta:hover svg{transform:translateX(4px);}
+
+/* --------------------------------------------------------------------------
+   5.3 · Coluna direita: specs
+   -------------------------------------------------------------------------- */
+.specs{
+  position:relative;z-index:4;
+  display:flex;flex-direction:column;gap:clamp(1.1rem,2.6vh,1.9rem);
+  justify-self:end;width:100%;max-width:280px;
+}
+.spec{display:flex;align-items:flex-start;gap:var(--gap-4);will-change:transform,opacity;}
+.spec__icon{
+  flex:none;width:42px;height:42px;border-radius:var(--r-xl);
+  background:var(--stone-100);border:1px solid var(--hairline);
+  display:grid;place-items:center;color:var(--ink);
+  transition:background-color var(--dur-fast) var(--ease-signature);
+}
+.spec:hover .spec__icon{background:var(--stone-200);}
+.spec__icon svg{width:19px;height:19px;}
+.spec__num{
+  font-size:clamp(1.6rem,2.15vw,2.4rem);
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);
+  line-height:1;color:var(--ink);
+}
+.spec__num small{font-size:0.46em;font-weight:var(--fw-medium);margin-left:0.15em;letter-spacing:0;}
+.spec__label{margin-top:0.4rem;max-width:17ch;font-size:var(--fs-xs);line-height:1.35;color:var(--stone-500);}
+
+/* --------------------------------------------------------------------------
+   5.4 · HUD técnico
+   Aqui o readout é horizontal, ancorado na base, com régua de frames.
+   -------------------------------------------------------------------------- */
+.hud{position:absolute;inset:0;z-index:5;pointer-events:none;}
+
+.hud__vrail{
+  position:absolute;top:0;bottom:0;width:var(--pad-x);
+  display:grid;place-items:center;
+}
+.hud__vrail--l{left:0;}
+.hud__vrail--r{right:0;}
+.hud__vtext{
+  writing-mode:vertical-rl;
+  font-family:var(--font-mono);font-size:9px;
+  text-transform:uppercase;letter-spacing:0.22em;color:var(--stone-400);
+}
+.hud__vrail--l .hud__vtext{transform:rotate(180deg);}
+
+/* Cruzetas de canto */
+.hud__cross{position:absolute;width:9px;height:9px;opacity:0.5;}
+.hud__cross::before,.hud__cross::after{content:'';position:absolute;background:var(--stone-400);}
+.hud__cross::before{left:50%;top:0;width:1px;height:100%;transform:translateX(-50%);}
+.hud__cross::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%);}
+.hud__cross--tl{top:calc(var(--nav-y) * 2 + 62px);left:calc(var(--pad-x) - 4px);}
+.hud__cross--tr{top:calc(var(--nav-y) * 2 + 62px);right:calc(var(--pad-x) - 4px);}
+.hud__cross--bl{bottom:clamp(5.5rem,11vh,7rem);left:calc(var(--pad-x) - 4px);}
+.hud__cross--br{bottom:clamp(5.5rem,11vh,7rem);right:calc(var(--pad-x) - 4px);}
+
+/* Régua de progresso na base */
+.hud__scrub{
+  position:absolute;left:0;right:0;bottom:clamp(1.5rem,3.4vh,2.4rem);
+  max-width:var(--shell);margin-inline:auto;padding-inline:var(--pad-x);
+}
+.hud__scrub-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:0.55rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.hud__scrub-head b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.hud__track{position:relative;height:16px;}
+.hud__track svg{width:100%;height:100%;overflow:visible;}
+.hud__track line{stroke:var(--stone-300);stroke-width:1;}
+.hud__fill{
+  position:absolute;left:0;top:0;height:1px;width:0%;
+  background:var(--ink);transform-origin:left;
+}
+.hud__knob{
+  position:absolute;top:-3px;left:0;width:1px;height:7px;background:var(--accent);
+  will-change:transform;
+}
+
+.hud__scrollhint{
+  position:absolute;left:50%;bottom:clamp(4.2rem,9vh,5.8rem);
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.55rem;
+}
+.hud__scrollhint span{
+  font-family:var(--font-mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.hud__scrollhint i{display:block;width:1px;height:34px;background:var(--stone-200);position:relative;overflow:hidden;}
+.hud__scrollhint i::after{
+  content:'';position:absolute;inset:0;background:var(--ink);
+  animation:scroll-hint 2.1s var(--ease-in-out) infinite;
+}
+@keyframes scroll-hint{0%{transform:translateY(-100%);}55%,100%{transform:translateY(100%);}}
+
+/* --------------------------------------------------------------------------
+   5.5 · Preloader
+   -------------------------------------------------------------------------- */
+.loader{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:var(--pad-x);background:var(--paper);
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.loader__bar{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);bottom:calc(var(--pad-x) + 2.4rem);
+  height:1px;background:var(--stone-200);
+}
+.loader__bar i{display:block;height:100%;width:0%;background:var(--ink);}
+.loader__pct{
+  font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:var(--ink);
+  letter-spacing:var(--track-tighter);font-variant-numeric:tabular-nums;
+}
+
+.js-fade{opacity:0;will-change:transform,opacity;}
+.no-motion .js-fade{opacity:1;transform:none;}
+
+/* ==========================================================================
+   6 · SEÇÃO SEGUINTE (prova de que o scroll normal volta)
+   ========================================================================== */
+.after{
+  position:relative;z-index:2;
+  border-top:1px solid var(--stone-200);background:var(--paper);
+  padding:clamp(4rem,12vh,8rem) var(--pad-x);
+}
+.after__inner{
+  max-width:var(--shell);margin-inline:auto;
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--gap-8);
+}
+.after h2{
+  margin:var(--gap-4) 0 0;
+  font-size:clamp(2.25rem,5vw,4.5rem);
+  font-weight:var(--fw-medium);letter-spacing:var(--track-tighter);line-height:0.98;
+}
+.after p{margin:0;max-width:38ch;color:var(--stone-500);font-size:var(--fs-sm);line-height:1.6;}
+
+/* ==========================================================================
+   7 · RESPONSIVO
+   ========================================================================== */
+@media (max-width:1180px){
+  .specs{max-width:224px;}
+  .aperture{max-width:46vw;}
+}
+
+@media (max-width:900px){
+  .nav__menu{display:none;}
+  .btn-solid__over{display:none;}
+  .atmos__grid{display:none;}
+
+  /* A abertura é irmã de .hero__grid, não filha: sem transformar a hero em
+     flex e dissolver a grade com display:contents, "order" não teria sobre o
+     que agir e o vídeo cairia antes da headline.                           */
+  .hero{
+    height:auto;min-height:0;overflow:visible;
+    display:flex;flex-direction:column;
+    gap:clamp(2rem,6vh,3rem);
+    padding:calc(var(--nav-y) * 2 + 70px) var(--pad-x) clamp(3rem,8vh,5rem);
+  }
+  .hero__grid{display:contents;}
+  .hero__spacer{display:none;}
+
+  .lede{order:1;}
+  /* No mobile a mídia deixa de ser fundo e volta a ser um bloco no fluxo,
+     entre a headline e as specs: texto por cima de vídeo em tela estreita
+     não tem onde respirar.                                                */
+  .aperture-anchor{
+    order:2;position:relative;inset:auto;
+    display:block;width:100%;
+  }
+  .aperture{
+    position:relative;inset:auto;
+    width:100%;max-width:100%;height:auto;
+    /* 4/3 sobre fonte 1,91:1 deixa visível 70% da largura (x de 0,15 a
+       0,85): a caneta na diagonal cabe inteira e o produto ganha presença. */
+    aspect-ratio:4/3;
+  }
+  .aperture__frame{
+    border:1px solid var(--hairline-200);
+    border-radius:var(--r-2xl);
+  }
+  /* o wash protege colunas de texto que aqui não existem */
+  .aperture__wash{display:none;}
+  .specs{
+    order:3;justify-self:stretch;max-width:100%;
+    flex-direction:row;flex-wrap:wrap;gap:var(--gap-6);
+  }
+  .spec{flex:1 1 150px;}
+
+  .lede__title{width:auto;max-width:100%;font-size:clamp(3rem,13vw,5rem);}
+  .lede__sub{max-width:46ch;}
+
+  .hud__vrail,.hud__scrub,.hud__scrollhint,.hud__cross,.aperture__hud{display:none;}
+  .atmos__glow{width:min(68vw,420px);}
+  .atmos__glow--warm{width:min(56vw,340px);}
+  .atmos__grain{opacity:0.025;}
+}
+
+@media (max-width:520px){
+  .badge__text{font-size:9px;}
+  .specs{flex-direction:column;}
+  /* Em coluna o flex-basis passa a valer para a altura: sem zerar, cada spec
+     vira um bloco de 150px e a lista estica a tela toda.                   */
+  .spec{flex:0 0 auto;}
+}
+
+/* ==========================================================================
+   8 · MENOS MOVIMENTO
+   ========================================================================== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .js-fade{opacity:1 !important;transform:none !important;}
+  #particles,.cursor-glow,.hud__scrollhint{display:none;}
+  .callout{opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===================== ATMOSFERA ===================== -->
+<div class="atmos" aria-hidden="true">
+  <div class="atmos__anchor"><div class="atmos__glow atmos__glow--warm" data-parallax="0.09"></div></div>
+  <div class="atmos__anchor"><div class="atmos__glow" data-parallax="0.20"></div></div>
+  <div id="particles" data-parallax="0.05"></div>
+  <div class="atmos__grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="atmos__vignette"></div>
+  <div class="atmos__grain"></div>
+</div>
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<!-- ===================== NAVBAR ===================== -->
+<header class="nav" id="nav">
+  <div class="nav__inner">
+
+    <a class="brand" href="#hero" aria-label="AXIS ponto PEN, início">
+      <!-- marca: flor de seis pétalas, na cor de acento -->
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="currentColor">
+          <ellipse cx="12" cy="12" rx="2.4" ry="8"/>
+          <ellipse cx="12" cy="12" rx="2.4" ry="8" transform="rotate(60 12 12)"/>
+          <ellipse cx="12" cy="12" rx="2.4" ry="8" transform="rotate(120 12 12)"/>
+        </g>
+        <circle cx="12" cy="12" r="2.1" fill="var(--paper)"/>
+      </svg>
+      <span class="brand__name">AXIS<span>.PEN</span></span>
+    </a>
+
+    <nav class="nav__menu" aria-label="Navegação principal">
+      <a class="nav__link" href="#tecnologia">Tecnologia</a>
+      <a class="nav__link" href="#materiais">Materiais</a>
+      <a class="nav__link" href="#specs">Especificações</a>
+      <a class="nav__link" href="#filosofia">Filosofia</a>
+    </nav>
+
+    <div class="nav__actions">
+      <a class="btn-ghost" data-magnetic href="#contato">Contato</a>
+      <a class="btn-solid" data-magnetic href="#pre-venda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2.5h9l4 4v15H6z"/><path d="M15 2.5v4.2h4"/><path d="M9.4 12.5h5.2M9.4 16.4h5.2"/>
+        </svg>
+        <span class="btn-solid__text">
+          <span class="btn-solid__over">Lote 01, série limitada</span>
+          <span class="btn-solid__main">Reservar a AXIS</span>
+        </span>
+      </a>
+    </div>
+
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<main>
+<section class="hero" id="hero" aria-labelledby="hero-title">
+
+  <!-- ---------- a abertura: sequência de frames ---------- -->
+  <div class="aperture-anchor">
+  <!-- Sem data-parallax: em full bleed o cover preenche a viewport na medida
+       exata, então qualquer deslocamento vertical descobriria a borda. A
+       profundidade da mídia vem do empurrão de câmera (zoom) no lugar. -->
+  <div class="aperture" id="aperture">
+    <div class="aperture__frame">
+      <canvas class="aperture__canvas" id="pen-sequence"
+              role="img"
+              aria-label="Sequência da caneta AXIS.PEN: o corpo flutuando, o detalhe sob a luz e a caneta escrevendo em um caderno."></canvas>
+
+      <!-- Fallback de tela pequena: mesmo take, em loop, sem scrub.
+           Aponta para o encode móvel (960 px, sem áudio, já com o crop dos
+           frames): 244 KB contra os 6 MB do master, sem marca d'água nem a
+           tarja preta do arquivo original. -->
+      <video class="aperture__video" id="pen-video" muted playsinline loop preload="none"
+             aria-hidden="true" tabindex="-1">
+        <source src="assets/raw_files/Pen_writing_mobile.mp4" type="video/mp4" />
+      </video>
+
+      <div class="aperture__wash"></div>
+    </div>
+
+    <!-- callouts de feature -->
+    <div class="aperture__hud" id="aperture-hud" aria-hidden="true">
+      <svg class="aperture__lines" id="aperture-lines" preserveAspectRatio="none"></svg>
+
+      <div class="callout" data-callout="0">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Tampa<br>magnética</span>
+      </div>
+      <div class="callout callout--flip" data-callout="1">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Titânio<br>Gr5</span>
+      </div>
+      <div class="callout" data-callout="2">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Sensor<br>de pressão</span>
+      </div>
+      <div class="callout callout--flip" data-callout="3">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Tinta<br>responsiva</span>
+      </div>
+      <div class="callout" data-callout="4">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Ponta<br>0,3 mm</span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ---------- grade de conteúdo ---------- -->
+  <div class="hero__grid">
+
+    <div class="lede">
+
+      <div class="badge js-fade" id="badge">
+        <span class="badge__faces">
+          <!-- avatares em SVG data URI: sem rede, sem placeholder quebrado -->
+          <img alt="" aria-hidden="true" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23E7E5E4'/%3E%3Ccircle cx='20' cy='15.5' r='6.4' fill='%23A8A29E'/%3E%3Cpath d='M4 40c0-8.8 7.2-13.6 16-13.6S36 31.2 36 40z' fill='%23A8A29E'/%3E%3C/svg%3E" />
+          <img alt="" aria-hidden="true" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23EAEAE5'/%3E%3Ccircle cx='20' cy='15.5' r='6.4' fill='%2378716C'/%3E%3Cpath d='M4 40c0-8.8 7.2-13.6 16-13.6S36 31.2 36 40z' fill='%2378716C'/%3E%3C/svg%3E" />
+          <img alt="" aria-hidden="true" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23D6D3D1'/%3E%3Ccircle cx='20' cy='15.5' r='6.4' fill='%2344403C'/%3E%3Cpath d='M4 40c0-8.8 7.2-13.6 16-13.6S36 31.2 36 40z' fill='%2344403C'/%3E%3C/svg%3E" />
+        </span>
+        <i class="badge__live" aria-hidden="true"></i>
+        <span class="badge__text">10.000+ criadores já escrevem com ela</span>
+      </div>
+
+      <h1 class="lede__title" id="hero-title">
+        <span class="ln">precisão</span>
+        <span class="ln">que você</span>
+        <span class="ln">sente</span>
+      </h1>
+
+      <p class="lede__sub js-fade" id="lede-sub">
+        Titânio usinado, ponta de 0,3 mm e uma curva de pressão
+        calibrada para a sua mão.
+      </p>
+
+      <a class="cta js-fade" id="cta" data-magnetic href="#tecnologia">
+        Ver a caneta
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 12h15M13 5.5l6.5 6.5L13 18.5"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- coluna do meio: vazia de propósito, a abertura ocupa essa faixa -->
+    <div class="hero__spacer" aria-hidden="true"></div>
+
+    <div class="specs" id="specs">
+
+      <div class="spec js-fade">
+        <span class="spec__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/>
+            <path d="M12 1.6v3.3M12 19.1v3.3M1.6 12h3.3M19.1 12h3.3"/>
+          </svg>
+        </span>
+        <div>
+          <div class="spec__num">0,3<small>mm</small></div>
+          <div class="spec__label">diâmetro da ponta</div>
+        </div>
+      </div>
+
+      <div class="spec js-fade">
+        <span class="spec__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5.6" rx="7.2" ry="2.9"/>
+            <path d="M4.8 5.6v6.1c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9V5.6"/>
+            <path d="M4.8 11.7v6.1c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9v-6.1"/>
+          </svg>
+        </span>
+        <div>
+          <div class="spec__num">40<small>h</small></div>
+          <div class="spec__label">autonomia por carga</div>
+        </div>
+      </div>
+
+      <div class="spec js-fade">
+        <span class="spec__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="4.4" r="2.3"/><circle cx="4.6" cy="17.4" r="2.3"/>
+            <circle cx="19.4" cy="17.4" r="2.3"/>
+            <path d="M10.8 6.4 5.8 15.4M13.2 6.4l5 9M6.9 17.4h10.2"/>
+          </svg>
+        </span>
+        <div>
+          <div class="spec__num">7</div>
+          <div class="spec__label">sensores de pressão</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ---------- HUD ---------- -->
+  <div class="hud" aria-hidden="true">
+
+    <div class="hud__vrail hud__vrail--l"><span class="hud__vtext">AXIS.PEN / captura 24 fps</span></div>
+    <div class="hud__vrail hud__vrail--r"><span class="hud__vtext">calibração ativa</span></div>
+
+    <i class="hud__cross hud__cross--tl"></i><i class="hud__cross hud__cross--tr"></i>
+    <i class="hud__cross hud__cross--bl"></i><i class="hud__cross hud__cross--br"></i>
+
+    <div class="hud__scrollhint" id="scroll-hint">
+      <span>role para explorar</span><i></i>
+    </div>
+
+    <div class="hud__scrub">
+      <div class="hud__scrub-head">
+        <span>sequência da caneta</span>
+        <span>frame <b id="ro-frame">001</b> / 192 &nbsp;·&nbsp; <b id="ro-pct">00</b>%</span>
+      </div>
+      <div class="hud__track">
+        <svg viewBox="0 0 1000 16" preserveAspectRatio="none">
+          <line x1="0" y1="0.5" x2="1000" y2="0.5" stroke="#E7E5E4"/>
+          <line x1="0.5" y1="0" x2="0.5" y2="9"/><line x1="125" y1="0" x2="125" y2="5"/>
+          <line x1="250" y1="0" x2="250" y2="9"/><line x1="375" y1="0" x2="375" y2="5"/>
+          <line x1="500" y1="0" x2="500" y2="9"/><line x1="625" y1="0" x2="625" y2="5"/>
+          <line x1="750" y1="0" x2="750" y2="9"/><line x1="875" y1="0" x2="875" y2="5"/>
+          <line x1="999.5" y1="0" x2="999.5" y2="9"/>
+        </svg>
+        <i class="hud__fill" id="hud-fill"></i>
+        <i class="hud__knob" id="hud-knob"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- preloader ---------- -->
+  <div class="loader" id="loader">
+    <span>Carregando sequência</span>
+    <div class="loader__bar"><i id="loader-fill"></i></div>
+    <span class="loader__pct" id="loader-pct">0%</span>
+  </div>
+
+</section>
+
+<section class="after" id="tecnologia">
+  <div class="after__inner">
+    <div>
+      <span class="u-mono">01 / Tecnologia</span>
+      <h2>Sete sensores,<br>uma única mão.</h2>
+    </div>
+    <p>
+      A curva de pressão da AXIS é levantada na bancada, caneta por caneta.
+      Nenhuma sai igual à outra, porque nenhuma mão é igual à outra.
+    </p>
+  </div>
+</section>
+</main>
+
+<!-- ===================== BIBLIOTECAS (CDN, sem build step) ===================== -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3/tsparticles.slim.bundle.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     0 · CONFIGURAÇÃO
+     ====================================================================== */
+  var CFG = {
+    frameCount: 192,
+    framePath: function (i) { return 'frames/frame_' + String(i + 1).padStart(4, '0') + '.jpg'; },
+    scrollLength: 3900,
+    mobileQuery: '(max-width: 900px)',
+    /* Easing assinatura do DS, traduzida para o GSAP: mesma curva de
+       cubic-bezier(0.16, 1, 0.3, 1).                                      */
+    ease: 'expo.out',
+
+    /* Leitura NÃO linear dos frames. O ato vertical (58 a 86) leva 26% do
+       scroll, quase o dobro do peso de uma passagem linear: é nele que os
+       callouts apontam para peças reais da caneta.                         */
+    acts: [
+      { at: 0.00, dur: 0.16, to: 44  },   // flutuação de entrada
+      { at: 0.16, dur: 0.10, to: 58  },   // gira para a vertical
+      { at: 0.26, dur: 0.26, to: 86  },   // o hero shot, em câmera lenta
+      { at: 0.52, dur: 0.48, to: 191 }    // a mão escrevendo
+    ],
+    /* Empurrão de câmera: o desenho fecha ao longo da sequência. Discreto,
+       porque em full bleed cada ponto de zoom corta topo e base de verdade. */
+    zoomTo: 1.06
+  };
+
+  /* Âncoras em coordenadas normalizadas DA IMAGEM FONTE (0 a 1 sobre os
+     1440x754 do frame), não da tela: assim o ponto continua grudado na
+     caneta em qualquer tamanho de janela. Medidas sobre os frames 58 a 90,
+     onde a caneta fica na vertical por volta de x = 0,51.
+
+     As caixas se distribuem dos dois lados, como na referência. As da
+     esquerda ficam em 30% e 34% da abertura, à direita de onde a headline
+     termina.                                                              */
+  /* Com a mídia em full bleed a caneta na vertical sangra por cima e por
+     baixo: a tampa fica atrás da navbar e a ponta encosta na régua de HUD.
+     Por isso as âncoras do topo e da base não vão no extremo da caneta (y
+     0,055 e 0,95), e sim no clipe (0,175) e no cone (0,885), que caem na
+     faixa realmente visível. As caixas ficam entre 38% e 64% da tela, longe
+     da headline (que termina em ~32%) e das specs (que começam em ~79%). */
+  var CALLOUTS = [
+    { anchor:{x:0.514, y:0.175}, box:{x:62, y:14}, at:0.290 },  // tampa
+    { anchor:{x:0.517, y:0.335}, box:{x:40, y:30}, at:0.325 },  // titânio
+    { anchor:{x:0.513, y:0.525}, box:{x:64, y:46}, at:0.360 },  // pressão
+    { anchor:{x:0.509, y:0.715}, box:{x:38, y:64}, at:0.395 },  // tinta
+    { anchor:{x:0.506, y:0.885}, box:{x:62, y:80}, at:0.430 }   // ponta
+  ];
+  /* Saem antes de 0,52, quando a mão entra e as âncoras deixam de bater. */
+  var CALLOUT_OUT = 0.470;
+
+  /* ======================================================================
+     1 · AMBIENTE
+     ====================================================================== */
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobile = window.matchMedia(CFG.mobileQuery).matches;
+  var hasGSAP = typeof window.gsap !== 'undefined';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var canvas   = $('#pen-sequence');
+  var video    = $('#pen-video');
+  var aperture = $('#aperture');
+  var linesSvg = $('#aperture-lines');
+  var loader   = $('#loader');
+  var roFrame  = $('#ro-frame');
+  var roPct    = $('#ro-pct');
+  var ctx      = canvas.getContext('2d', { alpha: false });
+
+  /* Sem GSAP (CDN bloqueado) o conteúdo precisa continuar de pé */
+  if (!hasGSAP) {
+    document.body.classList.add('no-motion');
+    if (loader) loader.style.display = 'none';
+    startVideoFallback();
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+  var hasSplit = typeof window.SplitText !== 'undefined';
+  if (hasSplit) { gsap.registerPlugin(SplitText); }
+
+  /* ======================================================================
+     2 · SMOOTH SCROLL (Lenis no ticker do GSAP)
+     ====================================================================== */
+  var lenis = null;
+  if (!reduced && typeof window.Lenis !== 'undefined') {
+    lenis = new Lenis({ lerp: 0.1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* ======================================================================
+     3 · RENDER DA SEQUÊNCIA
+     ====================================================================== */
+  var frames = new Array(CFG.frameCount);
+  var state = { frame: 0, zoom: 1 };
+  var fit = { dx: 0, dy: 0, w: 0, h: 0 };
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);   // teto de 2, por custo
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* Cover full bleed, multiplicado pelo zoom da câmera. Guarda a
+     transformação para os callouts usarem exatamente a mesma conta.
+
+     O teto de escala não é preciosismo. A fonte é 1,91:1 e a caneta na
+     vertical ocupa a moldura de ponta a ponta (y de 0,055 a 0,95). Num
+     monitor 16:9 (1,78) o cover preenche a largura e ainda mostra a altura
+     inteira, tudo bem. Mas numa ultrawide 21:9 (2,37) o cover passaria a ser
+     ditado pela largura e cortaria topo e base, decepando tampa e ponta. O
+     limite garante que ao menos 94% da altura da fonte continue em quadro;
+     o preço é uma faixa clara nas laterais, que some no branco da página. */
+  function draw(index) {
+    var img = frames[index];
+    if (!img || !img.width) return;
+
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    var cover = Math.max(cw / img.width, ch / img.height);
+    var keepHeight = ch / (0.94 * img.height);
+    var scale = Math.min(cover, keepHeight) * (state.zoom || 1);
+    var w = img.width * scale, h = img.height * scale;
+    var dx = (cw - w) / 2, dy = (ch - h) / 2;
+
+    fit.w = w; fit.h = h; fit.dx = dx; fit.dy = dy;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, dx, dy, w, h);
+  }
+
+  function anchorToStage(a) {
+    return { x: fit.dx + a.x * fit.w, y: fit.dy + a.y * fit.h };
+  }
+
+  /* Pré carrega com contador. O primeiro frame que chegar já é pintado, para
+     a Hero não ficar em branco enquanto o resto baixa.                     */
+  function preload(onProgress) {
+    var done = 0;
+    return Promise.all(
+      Array.from({ length: CFG.frameCount }, function (_, i) {
+        return new Promise(function (res) {
+          var img = new Image();
+          img.decoding = 'async';
+          img.onload = img.onerror = function () {
+            done++;
+            if (onProgress) onProgress(done / CFG.frameCount);
+            res(img);
+          };
+          img.src = CFG.framePath(i);
+          frames[i] = img;
+        });
+      })
+    );
+  }
+
+  /* ======================================================================
+     4 · CALLOUTS
+     Tudo calculado a partir do modelo em JS (sem getBoundingClientRect por
+     frame), então não há leitura de layout dentro do scroll.
+     ====================================================================== */
+  var calloutEls = $$('[data-callout]');
+  var calloutLines = [];
+
+  function buildLines() {
+    if (!linesSvg) return;
+    linesSvg.innerHTML = '';
+    calloutLines = CALLOUTS.map(function () {
+      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      linesSvg.appendChild(ln);
+      return ln;
+    });
+  }
+
+  function placeCallouts() {
+    calloutEls.forEach(function (el, i) {
+      el.style.setProperty('--bx', CALLOUTS[i].box.x + '%');
+      el.style.setProperty('--by', CALLOUTS[i].box.y + '%');
+    });
+  }
+
+  function updateLines() {
+    if (!aperture || !calloutLines.length) return;
+    var sw = aperture.clientWidth, sh = aperture.clientHeight;
+    linesSvg.setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
+
+    CALLOUTS.forEach(function (c, i) {
+      var ln = calloutLines[i], el = calloutEls[i];
+      if (!ln || !el) return;
+      var p = anchorToStage(c.anchor);
+      var bx = (c.box.x / 100) * sw, by = (c.box.y / 100) * sh;
+      var half = el.querySelector('.callout__box').offsetWidth / 2 || 41;
+      var edge = bx + (p.x > bx ? half : -half);   // sai pela lateral certa
+
+      ln.setAttribute('x1', edge.toFixed(1));
+      ln.setAttribute('y1', by.toFixed(1));
+      ln.setAttribute('x2', p.x.toFixed(1));
+      ln.setAttribute('y2', p.y.toFixed(1));
+      ln.setAttribute('opacity', gsap.getProperty(el, 'opacity'));
+    });
+  }
+
+  /* ======================================================================
+     5 · ENTRADA (lettering + reveals)
+     ====================================================================== */
+  function intro() {
+    var tl = gsap.timeline({ defaults: { ease: CFG.ease } });
+
+    /* O DS revela texto por linha, com máscara e translateY(110%)
+       (.text-reveal-content). O SplitText reproduz isso com mask: 'lines'.
+       Se o plugin não carregar, anima as linhas já presentes no HTML.     */
+    var targets = null, split = null;
+    if (hasSplit) {
+      try {
+        /* Sem "mask": a caixa de recorte do plugin cortava acentos,
+           descendentes e a lasca de tinta das redondas finais. Ver a nota
+           em .lede__title no CSS.                                         */
+        split = new SplitText('#hero-title', { type: 'lines', linesClass: 'ln' });
+        targets = split.lines;
+      } catch (e) { targets = null; }
+    }
+    if (!targets) { targets = $$('#hero-title .ln'); }
+
+    tl.from(targets, {
+        /* Deslocamento curto: sem máscara para esconder o percurso, uma
+           entrada longa passaria por cima das linhas vizinhas.            */
+        yPercent: 26, opacity: 0,
+        duration: 1.2,                  /* --dur-text do DS */
+        stagger: 0.09
+      }, 0)
+      .to('#badge',    { opacity: 1, duration: 1 }, 0.1)
+      .from('#badge',  { y: 18, duration: 1 }, 0.1)
+      .to('#lede-sub', { opacity: 1, duration: 1 }, 0.5)
+      .from('#lede-sub', { y: 22, duration: 1 }, 0.5)
+      .to('#cta',      { opacity: 1, duration: 1 }, 0.64)
+      .from('#cta',    { y: 22, duration: 1 }, 0.64)
+      .to('#specs .spec', { opacity: 1, duration: 1, stagger: 0.09 }, 0.54)
+      .from('#specs .spec', { y: 24, duration: 1, stagger: 0.09 }, 0.54);
+
+    return tl;
+  }
+
+  /* ======================================================================
+     6 · TIMELINE PRINCIPAL: pin + scrub
+     ====================================================================== */
+  function buildScrollScene() {
+    gsap.set(calloutEls, { opacity: 0, scale: 0.9, y: 10 });
+
+    var knob = $('#hud-knob'), fill = $('#hud-fill');
+
+    var tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: '+=' + CFG.scrollLength,
+        pin: true, pinSpacing: true,
+        scrub: 0.5, anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: function (self) {
+          var p = self.progress;
+          var f = Math.round(p * (CFG.frameCount - 1)) + 1;
+          if (roFrame) roFrame.textContent = String(f).padStart(3, '0');
+          if (roPct) roPct.textContent = String(Math.round(p * 100)).padStart(2, '0');
+          if (fill) fill.style.width = (p * 100) + '%';
+          if (knob) knob.style.left = (p * 100) + '%';
+        }
+      }
+    });
+
+    /* --- a sequência, em atos de peso diferente ------------------------- */
+    CFG.acts.forEach(function (a) {
+      tl.to(state, { frame: a.to, ease: 'none', duration: a.dur }, a.at);
+    });
+    /* --- empurrão de câmera ao longo de toda a sequência ---------------- */
+    tl.to(state, { zoom: CFG.zoomTo, ease: 'none', duration: 1 }, 0);
+
+    /* Um único render por atualização da timeline, depois de todos os
+       tweens do tick terem escrito em state.                              */
+    tl.eventCallback('onUpdate', function () {
+      draw(Math.round(state.frame));
+      updateLines();
+    });
+
+    /* --- callouts em stagger -------------------------------------------- */
+    CALLOUTS.forEach(function (c, i) {
+      tl.to(calloutEls[i], { opacity: 1, scale: 1, y: 0, duration: 0.07, ease: CFG.ease }, c.at);
+      tl.to(calloutEls[i], { opacity: 0, scale: 0.96, duration: 0.05, ease: 'power2.in' },
+            CALLOUT_OUT + i * 0.008);
+    });
+
+    /* --- parallax por camadas -------------------------------------------
+       Desloca em "y" (px), nunca em "yPercent". A abertura e os glows já
+       usam translate(-50%,-50%) para centralizar, e o GSAP lê esse -50%
+       como yPercent: animar yPercent partiria de -50 e arrastaria a camada
+       para fora do centro ao longo do scroll.                             */
+    $$('[data-parallax]').forEach(function (el) {
+      tl.to(el, {
+        y: -(parseFloat(el.getAttribute('data-parallax')) || 0) * 175,
+        ease: 'none', duration: 1
+      }, 0);
+    });
+
+    /* --- o glow respira com a cena --------------------------------------- */
+    tl.fromTo('.atmos__glow:not(.atmos__glow--warm)',
+      { scale: 0.88, opacity: 0.55 },
+      { scale: 1.14, opacity: 1, ease: 'none', duration: 1 }, 0);
+
+    /* --- o texto cede espaço no fim -------------------------------------- */
+    tl.to('.lede, .specs', { opacity: 0.22, ease: 'none', duration: 0.22 }, 0.78);
+    tl.to('#scroll-hint',  { opacity: 0, duration: 0.06 }, 0.04);
+
+    return tl;
+  }
+
+  /* ======================================================================
+     7 · MICRO INTERAÇÕES
+     ====================================================================== */
+  function magnetic() {
+    if (reduced || isMobile) return;
+    $$('[data-magnetic]').forEach(function (el) {
+      var xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: CFG.ease });
+      var yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: CFG.ease });
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        xTo((e.clientX - (r.left + r.width / 2)) * 0.32);
+        yTo((e.clientY - (r.top + r.height / 2)) * 0.42);
+      });
+      el.addEventListener('pointerleave', function () { xTo(0); yTo(0); });
+    });
+  }
+
+  function cursorGlow() {
+    if (reduced || isMobile) return;
+    var g = $('.cursor-glow');
+    if (!g) return;
+    var xTo = gsap.quickTo(g, 'x', { duration: 0.85, ease: 'power3.out' });
+    var yTo = gsap.quickTo(g, 'y', { duration: 0.85, ease: 'power3.out' });
+    window.addEventListener('pointermove', function (e) {
+      xTo(e.clientX); yTo(e.clientY);
+      gsap.to(g, { opacity: 1, duration: 0.6, overwrite: 'auto' });
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () {
+      gsap.to(g, { opacity: 0, duration: 0.4 });
+    });
+  }
+
+  function particles() {
+    if (reduced || isMobile || typeof window.tsParticles === 'undefined') return;
+    /* Poeira de tinta: densidade e opacidade baixas, para não competir com
+       a caneta. Cores tiradas do design system.                           */
+    tsParticles.load({
+      id: 'particles',
+      options: {
+        fullScreen: { enable: false },
+        detectRetina: true, fpsLimit: 60,
+        particles: {
+          number: { value: 42, density: { enable: true, area: 1100 } },
+          color: { value: ['#1C1C1C', '#C084FC', '#A8A29E'] },
+          opacity: { value: { min: 0.05, max: 0.2 } },
+          size: { value: { min: 0.6, max: 2 } },
+          move: { enable: true, speed: 0.26, direction: 'none',
+                  random: true, straight: false, outModes: { default: 'out' } },
+          links: { enable: false }
+        },
+        interactivity: {
+          detectsOn: 'window',
+          events: { onHover: { enable: true, mode: 'parallax' }, resize: { enable: true } },
+          modes: { parallax: { force: 20, smooth: 24 } }
+        }
+      }
+    });
+  }
+
+  /* ======================================================================
+     8 · CAMINHO MOBILE E SEM GSAP: vídeo em loop, sem pin
+     ====================================================================== */
+  function startVideoFallback() {
+    if (!video) return;
+    /* A fluidez é inferior à do canvas, mas o custo em rede é muito menor:
+       não faz sentido baixar 192 JPGs num plano de dados.                 */
+    canvas.style.display = 'none';
+    video.style.display = 'block';
+    video.setAttribute('preload', 'auto');
+    video.removeAttribute('aria-hidden');
+    video.setAttribute('aria-label', 'A caneta AXIS.PEN escrevendo em um caderno.');
+    var p = video.play();
+    if (p && p.catch) { p.catch(function () { /* autoplay negado, tudo bem */ }); }
+  }
+
+  /* ======================================================================
+     9 · BOOT
+     ====================================================================== */
+  function revealNav() {
+    setTimeout(function () { $('#nav').classList.add('is-loaded'); }, 100);
+  }
+
+  /* O SplitText mede a headline para quebrar em linhas. Rodando antes da
+     Inter carregar, ele mede a fonte de fallback e as quebras saem erradas
+     quando a real entra. Então a entrada espera as fontes.                */
+  function whenFontsReady(cb) {
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(cb).catch(cb); }
+    else { cb(); }
+  }
+
+  function init() {
+    revealNav();
+    placeCallouts();
+    buildLines();
+
+    /* --- caminho leve: mobile ------------------------------------------- */
+    if (isMobile) {
+      if (loader) loader.style.display = 'none';
+      startVideoFallback();
+      particles(); magnetic(); cursorGlow();
+
+      gsap.utils.toArray('.js-fade').forEach(function (el) {
+        gsap.to(el, {
+          opacity: 1, y: 0, duration: 1, ease: CFG.ease,
+          scrollTrigger: { trigger: el, start: 'top 88%' }
+        });
+      });
+      if (!reduced) whenFontsReady(intro);
+      return;
+    }
+
+    var loaderFill = $('#loader-fill'), loaderPct = $('#loader-pct');
+
+    preload(function (ratio) {
+      var pct = Math.round(ratio * 100);
+      if (loaderFill) loaderFill.style.width = pct + '%';
+      if (loaderPct) loaderPct.textContent = pct + '%';
+      if (frames[0] && frames[0].width && !state.painted) {
+        state.painted = true; resize(); draw(0);
+      }
+    }).then(function () {
+      resize(); draw(0); updateLines();
+
+      window.addEventListener('resize', function () {
+        resize(); draw(Math.round(state.frame)); updateLines();
+      });
+
+      gsap.to(loader, {
+        opacity: 0, duration: 0.6, ease: CFG.ease,
+        onComplete: function () { loader.style.display = 'none'; }
+      });
+
+      /* --- menos movimento: estado estático, sem pin nem scrub ---------- */
+      if (reduced) {
+        document.body.classList.add('no-motion');
+        state.frame = 71; state.zoom = 1.04;
+        draw(71);
+        gsap.set(calloutEls, { opacity: 1, scale: 1, y: 0 });
+        updateLines();
+        /* o HUD é um readout: precisa dizer o quadro que está na tela */
+        if (roFrame) roFrame.textContent = '072';
+        if (roPct) roPct.textContent = String(Math.round((71 / (CFG.frameCount - 1)) * 100));
+        return;
+      }
+
+      particles(); magnetic(); cursorGlow();
+      whenFontsReady(intro);
+      buildScrollScene();
+
+      /* o pin muda a altura do documento: o Lenis precisa saber */
+      ScrollTrigger.refresh();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+</body>
+</html>
