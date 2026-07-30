@@ -644,23 +644,339 @@ a{color:inherit;text-decoration:none;}
 .no-motion .js-fade{opacity:1;transform:none;}
 
 /* ==========================================================================
-   6 · SEÇÃO SEGUINTE (prova de que o scroll normal volta)
+   6 · SEGUNDA DOBRA · ENGENHARIA
+   Layout da referência (título em cima à esquerda, card grande à esquerda,
+   lista numerada à direita) com a identidade do design system: papel branco,
+   stone, Inter e o acento roxo como única cor.
    ========================================================================== */
-.after{
+.eng{
   position:relative;z-index:2;
-  border-top:1px solid var(--stone-200);background:var(--paper);
-  padding:clamp(4rem,12vh,8rem) var(--pad-x);
+  border-top:1px solid var(--stone-200);
+  background:var(--paper);
+  /* A dobra ocupa uma tela cheia e centraliza o conteúdo nela. min-height e
+     não height: se em alguma viewport o conteúdo passar de 100svh, a seção
+     cresce em vez de cortar.
+     O padding do topo precisa vencer a navbar fixa (~80px), senão o rótulo
+     nasce por baixo dela.                                                  */
+  min-height:100svh;
+  display:flex;align-items:center;
+  /* O padding de baixo é mais curto que o de cima porque o de cima tem uma
+     função (vencer a navbar fixa) e o de baixo não. Em telas de 768px os
+     dois iguais faziam a seção passar 15px da tela. Como há min-height com
+     centralização, encurtar embaixo não abre buraco em telas altas: sobra
+     espaço para o flex distribuir.                                        */
+  padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(1.5rem,4vh,4rem);
+  overflow:hidden;
+  /* a navbar é fixa: sem isto o link "Tecnologia" ancora o título por baixo dela */
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
 }
-.after__inner{
-  max-width:var(--shell);margin-inline:auto;
-  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--gap-8);
+/* Malha técnica de fundo, bem apagada: mesma linguagem do grid guide do DS */
+.eng::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(to right,rgba(0,0,0,0.028) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(0,0,0,0.028) 1px,transparent 1px);
+  background-size:96px 96px;
+  mask-image:radial-gradient(ellipse 72% 60% at 50% 42%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 72% 60% at 50% 42%,#000 0%,transparent 78%);
 }
-.after h2{
-  margin:var(--gap-4) 0 0;
-  font-size:clamp(2.25rem,5vw,4.5rem);
-  font-weight:var(--fw-medium);letter-spacing:var(--track-tighter);line-height:0.98;
+.eng__inner{position:relative;width:100%;max-width:var(--shell);margin-inline:auto;}
+
+/* --- cabeçalho ----------------------------------------------------------
+   Medidas em vh para o bloco inteiro caber numa tela de 1080.             */
+.eng__head{max-width:60ch;margin-bottom:clamp(1.5rem,3.6vh,2.6rem);}
+/* Rótulo com filete de continuação. O DS estrutura blocos com regras finas
+   (border-l nos showcases, border-t entre grupos); aqui o filete faz o
+   mesmo papel na horizontal e ancora o rótulo à grade.                    */
+.eng__label{
+  display:flex;align-items:center;gap:0.9rem;
+  margin-bottom:clamp(0.6rem,1.4vh,1rem);
 }
-.after p{margin:0;max-width:38ch;color:var(--stone-500);font-size:var(--fs-sm);line-height:1.6;}
+.eng__label::after{
+  content:'';flex:1;max-width:190px;height:1px;background:var(--stone-200);
+}
+.eng__title{
+  margin:0;
+  font-size:clamp(2.1rem,4.2vw,4rem);
+  line-height:0.95;
+  font-weight:var(--fw-bold);
+  letter-spacing:var(--track-tighter);
+  color:var(--ink);
+}
+/* Sem recorte: mesma decisão da headline da primeira dobra. A caixa de linha
+   é menor que a caixa de tinta dos glifos, e mascarar cortaria acentos,
+   descendentes e a lasca das redondas finais.                              */
+.eng__title .ln{display:block;white-space:nowrap;}
+.eng__title em{font-style:normal;color:var(--stone-400);font-weight:var(--fw-light);}
+.eng__sub{
+  margin:clamp(0.75rem,1.8vh,1.15rem) 0 0;
+  max-width:56ch;
+  font-size:clamp(0.9rem,0.95vw,1.0625rem);
+  line-height:1.55;color:var(--stone-500);
+}
+
+/* --- grade da dobra ------------------------------------------------------
+   Coluna do card em "auto": quem manda na largura dele passa a ser a altura
+   (ver .probe), e a lista fica com o resto.                                */
+.eng__grid{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:clamp(1.75rem,3.6vw,4.5rem);
+  align-items:center;
+}
+
+/* --------------------------------------------------------------------------
+   6.1 · O CARD (foto tratada + grafo de nós sobreposto)
+   -------------------------------------------------------------------------- */
+/* O card é dirigido pela ALTURA, não pela largura: numa dobra que precisa
+   caber em 1080 a altura é o recurso escasso. Com height definida, aspect
+   ratio e justify-self:start, a largura passa a ser calculada a partir da
+   altura, e a coluna "auto" da grade se ajusta a ela.                      */
+.probe{
+  position:relative;margin:0;
+  height:min(44vh,470px);width:auto;justify-self:start;
+  aspect-ratio:1360/1000;          /* casa com o asset, sem distorcer     */
+  border-radius:var(--r-2xl);
+  border:1px solid var(--hairline-200);
+  background:var(--stone-50);
+  overflow:hidden;
+  will-change:transform;
+}
+/* Sobredimensiona 112% nos DOIS eixos, não só na altura: o card tem o mesmo
+   aspecto do arquivo (1360/1000), então esticar apenas a altura mudaria o
+   aspecto do elemento e o object-fit:cover passaria a cortar 6% de cada
+   lado, decepando a tampa e a ponta da caneta. Crescendo junto, o aspecto
+   se mantém e a folga de 6% serve só ao parallax.                          */
+/* Sem filtro: a foto entra nas cores originais do arquivo.
+
+   max-width:none é obrigatório aqui. O reset global aplica max-width:100% em
+   img, o que travava esta imagem na largura do card: o width:112% virava
+   100% e o left:-6% então a empurrava para a esquerda, deixando uma faixa
+   vazia de ~39px na direita. Com o teto liberado, os 112% valem e a foto
+   cobre o card inteiro com folga de 6% de cada lado para o parallax.      */
+.probe__img{
+  position:absolute;left:-6%;top:-6%;width:112%;height:112%;max-width:none;
+  object-fit:cover;
+  will-change:transform;
+}
+/* Só o scrim de baixo, e ele existe por legibilidade, não por decoração: a
+   legenda do card corre por cima da foto. O véu radial que havia aqui antes
+   clareava as bordas em até 72% e era o motivo de a imagem parecer que não
+   preenchia o card.                                                        */
+.probe__wash{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,
+    rgba(0,0,0,0) 60%,
+    rgba(0,0,0,0.16) 78%,
+    rgba(0,0,0,0.46) 100%);
+}
+
+/* varredura de scanner, passa uma vez na entrada e de novo no hover */
+.probe__scan{
+  position:absolute;top:0;bottom:0;width:34%;left:0;
+  pointer-events:none;opacity:0;
+  background:linear-gradient(to right,
+    rgba(192,132,252,0) 0%,
+    rgba(192,132,252,0.10) 45%,
+    rgba(255,255,255,0.55) 50%,
+    rgba(192,132,252,0.10) 55%,
+    rgba(192,132,252,0) 100%);
+  will-change:transform,opacity;
+}
+
+.probe__links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+/* Halo branco por baixo do traço: a linha corre sobre a foto, que muda de
+   tom ao longo do percurso, e sem o halo ela some nos trechos claros.     */
+/* Halo branco reforçado: o traço agora atravessa madeira escura e o corpo
+   branco da caneta no mesmo percurso, e sem o halo some no trecho claro.  */
+.probe__links line{
+  stroke:rgba(28,28,28,0.42);stroke-width:1;
+  vector-effect:non-scaling-stroke;
+  paint-order:stroke;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,0.95));
+  transition:stroke var(--dur-fast) var(--ease-signature);
+}
+.probe__links line.is-hot{stroke:var(--accent);stroke-width:1.5;}
+
+/* Anéis concêntricos em volta do núcleo.
+
+   Centralizados por MARGEM negativa, não por translate(-50%,-50%). O GSAP
+   anima transform nestes elementos, e transform é propriedade única: se o
+   CSS também a usasse para centralizar, os dois disputariam o mesmo slot.
+   Margem percentual resolve contra a LARGURA do pai nos quatro lados, então
+   -16% de margem centraliza um quadrado de 32% nos dois eixos.            */
+.probe__rings{position:absolute;inset:0;pointer-events:none;}
+.probe__rings i{
+  position:absolute;left:50%;top:50%;
+  /* claros: agora correm sobre a madeira, e traço escuro sumiria nela */
+  border:1px solid rgba(255,255,255,0.34);border-radius:var(--r-full);
+  will-change:transform,opacity;
+}
+
+/* --- nós ---------------------------------------------------------------- */
+/* Mesma regra dos anéis: centralização por margem, transform fica livre
+   para o GSAP. Tamanho em px, então a margem também é em px.              */
+.probe__node{
+  position:absolute;left:var(--nx);top:var(--ny);
+  display:grid;place-items:center;
+  width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:var(--r-xl);
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--hairline-200);
+  color:var(--ink);
+  box-shadow:0 6px 18px -8px rgba(0,0,0,0.16);
+  transition:border-color var(--dur-fast) var(--ease-signature),
+             box-shadow var(--dur-fast) var(--ease-signature),
+             background-color var(--dur-fast) var(--ease-signature);
+  will-change:transform,opacity;
+}
+.probe__node svg{width:19px;height:19px;}
+.probe__node--core{
+  width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:var(--r-full);
+  background:var(--ink);color:var(--paper);border-color:var(--ink);
+  box-shadow:0 10px 30px -10px rgba(0,0,0,0.36);
+}
+.probe__node--core svg{width:24px;height:24px;}
+/* rótulo minúsculo, aparece quando o nó fica ativo */
+.probe__node b{
+  position:absolute;top:calc(100% + 7px);left:50%;
+  transform:translateX(-50%);white-space:nowrap;
+  padding:0.22rem 0.44rem;border-radius:3px;
+  background:var(--glass-bg-strong);border:1px solid var(--hairline);
+  font-family:var(--font-mono);font-size:8.5px;font-weight:var(--fw-semibold);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--ink);
+  opacity:0;transition:opacity var(--dur-fast) var(--ease-signature);
+}
+.probe__node.is-hot{
+  border-color:var(--accent);
+  background:var(--paper);
+  box-shadow:0 10px 30px -8px rgba(192,132,252,0.55);
+}
+.probe__node.is-hot b{opacity:1;}
+.probe__node .pulse{
+  position:absolute;inset:-1px;border-radius:inherit;
+  border:1px solid var(--accent);opacity:0;pointer-events:none;
+}
+.probe__node.is-hot .pulse{animation:node-pulse 1.8s var(--ease-in-out) infinite;}
+@keyframes node-pulse{
+  0%{opacity:0.7;transform:scale(1);}
+  100%{opacity:0;transform:scale(1.5);}
+}
+
+/* legenda do card */
+/* Legenda sobre a foto: texto claro sobre o scrim, não mais stone sobre
+   fundo claro.                                                            */
+.probe__meta{
+  position:absolute;left:16px;bottom:13px;right:16px;
+  display:flex;align-items:center;gap:0.5rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);
+  color:rgba(255,255,255,0.88);
+}
+.probe__meta i{
+  width:5px;height:5px;border-radius:var(--r-full);background:var(--live);flex:none;
+  animation:live-pulse 2s var(--ease-in-out) infinite;
+}
+.probe__meta span:last-child{margin-left:auto;color:rgba(255,255,255,0.62);}
+
+/* --------------------------------------------------------------------------
+   6.2 · A LISTA NUMERADA
+   -------------------------------------------------------------------------- */
+.beams{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(0.5rem,1.6vh,1.1rem);}
+.beam{
+  display:grid;grid-template-columns:auto minmax(0,1fr);
+  gap:clamp(0.9rem,1.5vw,1.3rem);
+  padding:clamp(0.6rem,1.4vh,0.95rem) clamp(0.8rem,1.4vw,1.1rem);
+  border-radius:var(--r-xl);
+  border:1px solid transparent;
+  cursor:default;
+  transition:background-color var(--dur-fast) var(--ease-signature),
+             border-color var(--dur-fast) var(--ease-signature),
+             transform var(--dur-fast) var(--ease-signature);
+  will-change:transform,opacity;
+}
+/* Separador entre itens, no padrão "border-t border-stone-100" que o DS usa
+   para dividir grupos dentro de um mesmo bloco.                           */
+.beam + .beam{border-top:1px solid var(--stone-100);border-radius:0;}
+.beam:hover,.beam.is-hot{
+  background:var(--stone-50);
+  border-color:var(--hairline);
+}
+.beam__num{
+  width:42px;height:42px;border-radius:var(--r-full);flex:none;
+  display:grid;place-items:center;
+  border:1px solid var(--stone-200);background:var(--paper);
+  font-family:var(--font-mono);font-size:var(--fs-micro);font-weight:var(--fw-semibold);
+  letter-spacing:0.06em;color:var(--stone-500);
+  transition:all var(--dur-fast) var(--ease-signature);
+}
+.beam:hover .beam__num,.beam.is-hot .beam__num{
+  background:var(--accent);border-color:var(--accent);color:var(--ink);
+}
+/* O título desliza no hover, e não o bloco inteiro: é o gesto que o DS usa
+   nos seus próprios headings (group-hover:translate-x-4).                 */
+.beam h3{
+  margin:0 0 0.35rem;
+  font-size:clamp(1rem,1.25vw,var(--fs-xl));
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);color:var(--ink);
+  transition:transform var(--dur-fast) var(--ease-signature);
+}
+.beam:hover h3,.beam.is-hot h3{transform:translateX(6px);}
+/* Teto de medida: a coluna da lista fica larga em telas grandes, e sem isto
+   a linha passava de 90 caracteres, bem acima do confortável de leitura.  */
+.beam p{margin:0;max-width:68ch;font-size:var(--fs-sm);line-height:1.6;color:var(--stone-500);}
+
+/* Destaque dos valores.
+
+   Sai o chip com caixa, borda e fundo, que lia como tecla de teclado ou
+   trecho de código. Entra ênfase tipográfica: o valor em ink, peso bold e
+   numerais tabulares, sublinhado por um filete de acento. Assim o número
+   pertence à frase em vez de ser um objeto colado nela, e o contraste vem
+   de peso e cor contra o stone-500 do corpo do texto.
+
+   O filete não é invenção: é o mesmo gesto do input do design system, que
+   usa border-b-2 border-stone-200 e escurece para stone-900 no foco. Aqui
+   ele engrossa e escurece para ink quando o item recebe o cursor.
+
+   O filete é um elemento de verdade (o <i> dentro do valor) e não um
+   background nem um ::after. Motivo: ele se desenha na entrada, e a única
+   propriedade que o GSAP interpola sem surpresa é transform. Tentei antes
+   animar background-size de "0% 2px" para "100% 2px" e o tween não
+   interpolou o valor composto, deixando o estilo inline travado em 0% e o
+   filete invisível. Com scaleX isso não acontece, e sem JS ele nasce em
+   escala 1, ou seja, visível.                                              */
+.chip{
+  position:relative;
+  display:inline-block;
+  font-style:normal;
+  font-weight:var(--fw-bold);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-0.01em;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.chip i{
+  position:absolute;left:0;right:0;bottom:-0.18em;
+  height:2px;border-radius:1px;
+  background:var(--accent);
+  transform-origin:left center;
+  will-change:transform;
+  transition:height var(--dur-fast) var(--ease-signature),
+             background-color var(--dur-fast) var(--ease-signature);
+}
+.beam:hover .chip i,.beam.is-hot .chip i{height:3px;background:var(--ink);}
+
+/* rodapé da dobra */
+.eng__foot{
+  display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem var(--gap-8);
+  margin-top:clamp(1.5rem,3.4vh,2.4rem);
+  padding-top:clamp(0.9rem,2vh,1.4rem);
+  border-top:1px solid var(--stone-200);
+}
+.eng__foot span{font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);}
+.eng__foot b{color:var(--ink);font-weight:var(--fw-semibold);}
 
 /* ==========================================================================
    7 · RESPONSIVO
@@ -721,6 +1037,24 @@ a{color:inherit;text-decoration:none;}
   .atmos__glow{width:min(68vw,420px);}
   .atmos__glow--warm{width:min(56vw,340px);}
   .atmos__grain{opacity:0.025;}
+
+  /* --- segunda dobra em coluna ---
+     Aqui a dobra deixa de ser "uma tela": empilhada, ela precisa rolar.   */
+  .eng{min-height:0;display:block;padding-top:clamp(3.5rem,8vh,5rem);}
+  .probe{height:auto;width:100%;justify-self:stretch;}
+  .eng__grid{grid-template-columns:1fr;gap:clamp(2rem,5vh,3rem);}
+  .eng__head{margin-bottom:clamp(2rem,5vh,3rem);}
+  .eng__title{font-size:clamp(1.9rem,8.4vw,3rem);}
+  /* aqui a linha PODE quebrar: o título é longo e a tela é estreita. Não é
+     a headline da primeira dobra, onde a quebra é escrita à mão.          */
+  .eng__title .ln{white-space:normal;}
+  .eng::before{background-size:64px 64px;}
+  /* nós menores, senão dominam um card de largura total */
+  .probe__node{width:36px;height:36px;margin:-18px 0 0 -18px;}
+  .probe__node svg{width:16px;height:16px;}
+  .probe__node--core{width:50px;height:50px;margin:-25px 0 0 -25px;}
+  .probe__node--core svg{width:20px;height:20px;}
+  .beam:hover h3,.beam.is-hot h3{transform:none;}
 }
 
 @media (max-width:520px){
@@ -992,16 +1326,141 @@ a{color:inherit;text-decoration:none;}
 
 </section>
 
-<section class="after" id="tecnologia">
-  <div class="after__inner">
-    <div>
-      <span class="u-mono">01 / Tecnologia</span>
-      <h2>Sete sensores,<br>uma única mão.</h2>
+<!-- ========================================================================
+     SEGUNDA DOBRA · ENGENHARIA
+     ======================================================================== -->
+<section class="eng" id="tecnologia" aria-labelledby="eng-title">
+  <div class="eng__inner">
+
+    <header class="eng__head">
+      <span class="u-mono eng__label js-eng-fade">02 / Engenharia</span>
+      <h2 class="eng__title" id="eng-title">
+        <span class="ln">Engenharia</span>
+        <span class="ln">aeroespacial, <em>em 18 g</em></span>
+      </h2>
+      <p class="eng__sub js-eng-fade">
+        Nada aqui foi emprestado da papelaria. Cada componente da AXIS passa
+        pelos mesmos ensaios de qualificação de um instrumento de voo: liga
+        certificada, tinta pressurizada e material inteligente.
+      </p>
+    </header>
+
+    <div class="eng__grid">
+
+      <!-- ---------- card: foto tratada + grafo de nós ---------- -->
+      <figure class="probe" id="probe">
+        <img class="probe__img" id="probe-img"
+             src="assets/raw_files/PenImage_color.jpg"
+             alt="Corpo monobloco da AXIS.PEN em liga de titânio, sobre a bancada de calibração." />
+        <div class="probe__wash"></div>
+        <div class="probe__scan" id="probe-scan" aria-hidden="true"></div>
+
+        <div class="probe__rings" id="probe-rings" aria-hidden="true">
+          <i style="width:32%;aspect-ratio:1;margin:-16% 0 0 -16%"></i>
+          <i style="width:52%;aspect-ratio:1;margin:-26% 0 0 -26%"></i>
+          <i style="width:74%;aspect-ratio:1;margin:-37% 0 0 -37%"></i>
+        </div>
+
+        <svg class="probe__links" id="probe-links" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <!-- núcleo, sobre o corpo da caneta -->
+        <div class="probe__node probe__node--core" data-node="core"
+             style="--nx:48%;--ny:48%" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.6 20 7v10l-8 4.4L4 17V7z"/><path d="m12 7 4 2.2v4.6L12 16l-4-2.2V9.2z"/>
+          </svg>
+          <span class="pulse"></span>
+          <b>Monobloco</b>
+        </div>
+
+        <!-- satélites, ancorados na tampa, no barril e na ponta -->
+        <div class="probe__node" data-node="0" style="--nx:17%;--ny:20%" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3 8.5 4.6L12 12.2 3.5 7.6z"/><path d="m3.5 12.2 8.5 4.6 8.5-4.6"/>
+            <path d="m3.5 16.6 8.5 4.6 8.5-4.6"/>
+          </svg>
+          <span class="pulse"></span>
+          <b>Liga Gr5</b>
+        </div>
+
+        <div class="probe__node" data-node="1" style="--nx:80%;--ny:28%" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.8c3.4 4.1 5.6 7 5.6 9.8A5.6 5.6 0 0 1 12 18.2a5.6 5.6 0 0 1-5.6-5.6c0-2.8 2.2-5.7 5.6-9.8z"/>
+            <path d="M9.6 12.9a2.5 2.5 0 0 0 2.4 2.4"/>
+          </svg>
+          <span class="pulse"></span>
+          <b>Tinta pressurizada</b>
+        </div>
+
+        <div class="probe__node" data-node="2" style="--nx:79%;--ny:82%" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 15.5c2.2-3 4.4-3 6.6 0s4.4 3 6.6 0 4.4-3 5.8-1.2"/>
+            <path d="M2.5 9.6c2.2-3 4.4-3 6.6 0s4.4 3 6.6 0 4.4-3 5.8-1.2"/>
+          </svg>
+          <span class="pulse"></span>
+          <b>Grip adaptativo</b>
+        </div>
+
+        <figcaption class="probe__meta">
+          <i aria-hidden="true"></i>
+          <span>Bancada de calibração</span>
+          <span>Ti-6Al-4V</span>
+        </figcaption>
+      </figure>
+
+      <!-- ---------- lista numerada ---------- -->
+      <ol class="beams" id="beams">
+
+        <li class="beam" data-item="0">
+          <span class="beam__num" aria-hidden="true">01</span>
+          <div>
+            <h3>Liga aeroespacial Gr5</h3>
+            <p>
+              O mesmo titânio usado na estrutura de aeronaves, usinado com
+              precisão extrema. Um corpo monobloco de apenas
+              <b class="chip">18 g<i aria-hidden="true"></i></b>, leve, rígido e feito para durar.
+            </p>
+          </div>
+        </li>
+
+        <li class="beam" data-item="1">
+          <span class="beam__num" aria-hidden="true">02</span>
+          <div>
+            <h3>Tinta tecnológica pressurizada</h3>
+            <p>
+              Cartucho selado a <b class="chip">0,3 bar<i aria-hidden="true"></i></b> mantém fluxo constante
+              de cabeça para baixo, sob umidade e a <b class="chip">4.000 m<i aria-hidden="true"></i></b> de
+              altitude. Pigmento arquivístico, resistente a UV por décadas.
+            </p>
+          </div>
+        </li>
+
+        <li class="beam" data-item="2">
+          <span class="beam__num" aria-hidden="true">03</span>
+          <div>
+            <h3>Material inteligente</h3>
+            <p>
+              Polímero com memória de forma que lê o calor da sua mão e assume a
+              sua empunhadura em <b class="chip">90 s<i aria-hidden="true"></i></b>. Depois disso, a caneta
+              é sua no sentido literal.
+            </p>
+          </div>
+        </li>
+
+      </ol>
     </div>
-    <p>
-      A curva de pressão da AXIS é levantada na bancada, caneta por caneta.
-      Nenhuma sai igual à outra, porque nenhuma mão é igual à outra.
-    </p>
+
+    <div class="eng__foot js-eng-fade">
+      <span>Ensaios <b>MIL-STD-810H</b></span>
+      <span>Queda <b>1,8 m</b></span>
+      <span>Faixa térmica <b>-20 °C a 70 °C</b></span>
+      <span>Garantia vitalícia do corpo</span>
+    </div>
+
   </div>
 </section>
 </main>
@@ -1396,6 +1855,102 @@ a{color:inherit;text-decoration:none;}
   }
 
   /* ======================================================================
+     7.1 · SEGUNDA DOBRA: grafo de nós, reveal e interação cruzada
+     ====================================================================== */
+  function engineeringFold() {
+    var probe = $('#probe');
+    if (!probe) return;
+
+    var linksSvg = $('#probe-links');
+    var core     = $('.probe__node--core', probe);
+    var sats     = $$('.probe__node', probe).filter(function (n) { return n !== core; });
+    var beams    = $$('.beam');
+    var scan     = $('#probe-scan');
+
+    /* --- ligações núcleo -> satélite ------------------------------------
+       Calculadas do mesmo modelo que posiciona os nós (as custom properties
+       --nx/--ny), sem ler layout do DOM a cada quadro.                    */
+    var lines = sats.map(function () {
+      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      linksSvg.appendChild(ln);
+      return ln;
+    });
+    var pct = function (el, p) { return parseFloat(el.style.getPropertyValue(p)) / 100; };
+
+    function layout() {
+      var w = probe.clientWidth, h = probe.clientHeight;
+      if (!w || !h) return;
+      linksSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      var cx = pct(core, '--nx') * w, cy = pct(core, '--ny') * h;
+      sats.forEach(function (s, i) {
+        var x = pct(s, '--nx') * w, y = pct(s, '--ny') * h;
+        var ln = lines[i];
+        ln.setAttribute('x1', cx.toFixed(1)); ln.setAttribute('y1', cy.toFixed(1));
+        ln.setAttribute('x2', x.toFixed(1));  ln.setAttribute('y2', y.toFixed(1));
+        var len = Math.round(Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)));
+        ln.dataset.len = len;
+        ln.style.strokeDasharray = len;
+      });
+    }
+    layout();
+    window.addEventListener('resize', layout);
+
+    /* --- realce cruzado: item da lista <-> nó do grafo ------------------- */
+    function setHot(i, on) {
+      sats.forEach(function (s, k) { s.classList.toggle('is-hot', on && k === i); });
+      lines.forEach(function (l, k) { l.classList.toggle('is-hot', on && k === i); });
+      beams.forEach(function (b, k) { b.classList.toggle('is-hot', on && k === i); });
+    }
+    beams.forEach(function (b, i) {
+      b.addEventListener('pointerenter', function () { setHot(i, true); });
+      b.addEventListener('pointerleave', function () { setHot(i, false); });
+    });
+    sats.forEach(function (s, i) {
+      s.addEventListener('pointerenter', function () { setHot(i, true); });
+      s.addEventListener('pointerleave', function () { setHot(i, false); });
+    });
+
+    if (reduced) { layout(); return; }   /* estático: tudo já visível */
+
+    /* --- varredura de scanner ------------------------------------------- */
+    var sweep = gsap.timeline({ paused: true })
+      .fromTo(scan, { xPercent: -120, opacity: 0 },
+                    { xPercent: 60, opacity: 1, duration: 0.5, ease: 'power1.out' })
+      .to(scan, { xPercent: 420, opacity: 0, duration: 1.1, ease: 'power1.in' });
+    probe.addEventListener('pointerenter', function () { sweep.restart(); });
+
+    /* --- reveal de entrada ---------------------------------------------- */
+    var tl = gsap.timeline({
+      scrollTrigger: { trigger: '.eng', start: 'top 74%', once: true },
+      defaults: { ease: CFG.ease }
+    });
+
+    tl.from('.eng__label', { opacity: 0, y: 14, duration: 0.8 }, 0)
+      .from('.eng__title .ln', { opacity: 0, yPercent: 24, duration: 1.1, stagger: 0.08 }, 0.05)
+      .from('.eng__sub', { opacity: 0, y: 18, duration: 1 }, 0.3)
+      .from(probe, { opacity: 0, y: 36, scale: 0.965, duration: 1.2 }, 0.18)
+      .from('.probe__rings i', { opacity: 0, scale: 0.55, duration: 1, stagger: 0.1 }, 0.55)
+      /* as linhas se desenham do núcleo para fora */
+      .fromTo(lines,
+        { strokeDashoffset: function (i, t) { return t.dataset.len; } },
+        { strokeDashoffset: 0, duration: 0.9, stagger: 0.12, ease: 'power2.out' }, 0.72)
+      .from([core].concat(sats), { opacity: 0, scale: 0.5, duration: 0.7, stagger: 0.09, ease: 'back.out(2)' }, 0.86)
+      /* clearProps: o hover dos itens usa transform, e sobrar transform
+         inline do tween venceria a regra de :hover por especificidade.   */
+      .from(beams, { opacity: 0, x: 30, duration: 1, stagger: 0.1, clearProps: 'transform' }, 0.5)
+      /* o filete de cada valor se desenha da esquerda para a direita */
+      .from('.beam .chip i', { scaleX: 0, duration: 0.7, stagger: 0.06 }, 0.8)
+      .from('.eng__foot', { opacity: 0, y: 16, duration: 0.9 }, 1.05)
+      .add(function () { sweep.restart(); }, 0.95);
+
+    /* --- parallax da foto dentro do card --------------------------------- */
+    gsap.fromTo('#probe-img', { yPercent: 3 }, {
+      yPercent: -3, ease: 'none',
+      scrollTrigger: { trigger: '.eng', start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+    });
+  }
+
+  /* ======================================================================
      8 · CAMINHO MOBILE E SEM GSAP: vídeo em loop, sem pin
      ====================================================================== */
   function startVideoFallback() {
@@ -1443,6 +1998,7 @@ a{color:inherit;text-decoration:none;}
           scrollTrigger: { trigger: el, start: 'top 88%' }
         });
       });
+      engineeringFold();
       if (!reduced) whenFontsReady(intro);
       return;
     }
@@ -1478,12 +2034,14 @@ a{color:inherit;text-decoration:none;}
         /* o HUD é um readout: precisa dizer o quadro que está na tela */
         if (roFrame) roFrame.textContent = '072';
         if (roPct) roPct.textContent = String(Math.round((71 / (CFG.frameCount - 1)) * 100));
+        engineeringFold();
         return;
       }
 
       particles(); magnetic(); cursorGlow();
       whenFontsReady(intro);
       buildScrollScene();
+      engineeringFold();
 
       /* o pin muda a altura do documento: o Lenis precisa saber */
       ScrollTrigger.refresh();
