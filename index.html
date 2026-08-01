@@ -41,26 +41,15 @@
   ============================================================================
 
   ESTÉTICA
-  Todos os tokens (cor, tipografia, easing, raio, sombra, duração) saem de
-  assets/design_system7.html (Aura Design System v3) e estão declarados em
-  :root na seção 1. Nenhuma paleta ou tipografia inventada.
+  Todos os tokens (cor, tipografia, easing, raio, sombra, duração) saem do
+  design system do projeto e estão declarados em :root na seção 1. Nenhuma
+  paleta ou tipografia inventada.
 
   SEQUÊNCIA DE FRAMES
   A caneta é desenhada quadro a quadro num <canvas>, não por video.currentTime
-  (que engasga no Safari e não é frame accurate). Os 192 frames saem de
-  design/source/pen-writing-master.mp4 (1920x1080, 24 fps, 8 s) com:
-
-      mkdir -p frames
-      ffmpeg -i design/source/pen-writing-master.mp4 \
-             -vf "crop=1920:1004:0:12,fps=24,scale=1440:-2" \
-             -q:v 4 assets/frames/frame_%04d.jpg
-
-  Os dois lados do crop são necessários, não são enquadramento:
-    . as 12 primeiras linhas do vídeo trazem uma tarja de codificação (preto
-      puro nos frames 1 a 24) que vira um risco escuro no topo da mídia;
-    . as últimas ~64 linhas carregam a marca d'água "Veo" no canto direito.
-  Resultado: 192 arquivos de 1440x754 px, 7,6 MB no total.
+  (que engasga no Safari e não é frame accurate).
   Caminho esperado: assets/frames/frame_0001.jpg ... assets/frames/frame_0192.jpg
+  São 192 arquivos de 1440x754 px, 7,6 MB no total.
 
   ARCO NARRATIVO DO TAKE (base da coreografia)
       frames 001..050  caneta flutuando na diagonal, fundo branco infinito
@@ -84,7 +73,7 @@
 
 <style>
 /* ==========================================================================
-   1 · TOKENS  (extraídos de assets/design_system7.html)
+   1 · TOKENS  (extraídos do design system do projeto)
    ========================================================================== */
 :root{
   /* --- Cor: base monocromática branco + stone --------------------------- */
@@ -1488,9 +1477,8 @@ a{color:inherit;text-decoration:none;}
               aria-label="Sequência da caneta ARTOOLS PEN: o corpo flutuando, o detalhe sob a luz e a caneta escrevendo em um caderno."></canvas>
 
       <!-- Fallback de tela pequena: mesmo take, em loop, sem scrub.
-           Aponta para o encode móvel (960 px, sem áudio, já com o crop dos
-           frames): 244 KB contra os 6 MB do master, sem marca d'água nem a
-           tarja preta do arquivo original. -->
+           Aponta para o encode móvel (960 px, sem áudio, mesmo enquadramento
+           dos frames), 244 KB, para não baixar a sequência inteira aqui. -->
       <video class="aperture__video" id="pen-video" muted playsinline loop preload="none"
              aria-hidden="true" tabindex="-1">
         <source src="assets/media/pen-writing-mobile.mp4" type="video/mp4" />

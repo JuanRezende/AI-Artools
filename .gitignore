@@ -3,10 +3,15 @@
 Thumbs.db
 desktop.ini
 
-# Editores
+# Editores e ferramentas locais
 .vscode/
 .idea/
+.claude/
 *.swp
+
+# Material de trabalho: fica só na máquina, não vai para o repositório
+# nem para o deploy. Nada em index.html aponta para cá em tempo de execução.
+design/
 
 # Rascunho e saída de ferramentas
 *.log
