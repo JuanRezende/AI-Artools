@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>AXIS.PEN — Precisão que você sente</title>
+<title>AXIS.PEN · Precisão que você sente</title>
 <meta name="description" content="Ponta de 0,3 mm, corpo em titânio Gr5 e sete sensores de pressão. A caneta calibrada para a curva da sua mão." />
 <meta name="theme-color" content="#FFFFFF" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23C084FC'%3E%3Cellipse cx='12' cy='6.4' rx='2.5' ry='5'/%3E%3Cellipse cx='12' cy='17.6' rx='2.5' ry='5'/%3E%3Cellipse cx='6.4' cy='12' rx='5' ry='2.5'/%3E%3Cellipse cx='17.6' cy='12' rx='5' ry='2.5'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2360A5FA'%3E%3Cellipse cx='12' cy='6.4' rx='2.5' ry='5'/%3E%3Cellipse cx='12' cy='17.6' rx='2.5' ry='5'/%3E%3Cellipse cx='6.4' cy='12' rx='5' ry='2.5'/%3E%3Cellipse cx='17.6' cy='12' rx='5' ry='2.5'/%3E%3C/g%3E%3C/svg%3E" />
 
 <!--
   ============================================================================
@@ -71,8 +71,14 @@
   --stone-700:#44403C;
 
   /* Acentos do DS (lista de componentes dark e o status pulsante do badge) */
-  --accent:#C084FC;
-  --accent-soft:rgba(192,132,252,0.16);
+  /* Azul do DS: a lista de componentes dark usa text-blue-400 ao lado do
+     green-400 do badge. É um acento de SUPERFÍCIE ESCURA, e é assim que ele
+     é usado aqui: preenchimento, brilho, ponto, borda.                    */
+  --accent:#60A5FA;                                  /* blue-400           */
+  --accent-soft:rgba(96,165,250,0.16);
+  /* Sobre papel branco o blue-400 fica em 2,5:1 e não passa nem como texto
+     grande. O acento que vira TEXTO em fundo claro usa este tom mais fundo. */
+  --accent-ink:#2563EB;                              /* blue-600           */
   --live:#4ADE80;
 
   /* --- Vidro e traço: tokens de .glass-card ----------------------------- */
@@ -170,8 +176,8 @@ a{color:inherit;text-decoration:none;}
   width:min(108vh,1120px);aspect-ratio:1;
   background:radial-gradient(circle at 50% 50%,
               var(--accent-soft) 0%,
-              rgba(192,132,252,0.05) 38%,
-              rgba(192,132,252,0) 70%);
+              rgba(96,165,250,0.05) 38%,
+              rgba(96,165,250,0) 70%);
   will-change:transform,opacity;
 }
 .atmos__glow--warm{
@@ -211,7 +217,7 @@ a{color:inherit;text-decoration:none;}
   margin:-220px 0 0 -220px;border-radius:var(--r-full);
   pointer-events:none;z-index:1;opacity:0;
   background:radial-gradient(circle at 50% 50%,
-              rgba(192,132,252,0.12) 0%, rgba(192,132,252,0) 68%);
+              rgba(96,165,250,0.12) 0%, rgba(96,165,250,0) 68%);
   will-change:transform,opacity;
 }
 
@@ -237,7 +243,7 @@ a{color:inherit;text-decoration:none;}
 
 .brand{display:flex;align-items:center;gap:var(--gap-3);}
 .brand__mark{
-  width:24px;height:24px;color:var(--accent);flex:none;
+  width:24px;height:24px;color:var(--accent-ink);flex:none;
   transition:transform var(--dur-fast) var(--ease-signature);
 }
 .brand:hover .brand__mark{transform:rotate(90deg);}
@@ -469,7 +475,9 @@ a{color:inherit;text-decoration:none;}
   line-height:0.855;
   font-weight:var(--fw-black);
   letter-spacing:var(--track-tighter);
-  text-transform:lowercase;color:var(--ink);
+  /* Sem text-transform: quem decide a caixa é o texto escrito no HTML.
+     Com lowercase aqui, trocar a inicial no markup não mudava nada na tela. */
+  text-transform:none;color:var(--ink);
   /* Encosta e sobrepõe levemente a mídia central, como na referência. O teto
      de 155% cobre até 2560px: acima de --shell a coluna trava mas a fonte
      continua subindo, e um teto curto forçaria quebra no meio da palavra.  */
@@ -522,7 +530,7 @@ a{color:inherit;text-decoration:none;}
   transform:scale(0);transition:transform var(--dur-glow) ease-out;pointer-events:none;
 }
 .cta:hover::after{transform:scale(1);}
-.cta:hover{box-shadow:0 22px 46px -12px rgba(192,132,252,0.55);}
+.cta:hover{box-shadow:0 22px 46px -12px rgba(96,165,250,0.55);}
 .cta svg{width:16px;height:16px;transition:transform var(--dur-fast) var(--ease-signature);}
 .cta:hover svg{transform:translateX(4px);}
 
@@ -644,339 +652,451 @@ a{color:inherit;text-decoration:none;}
 .no-motion .js-fade{opacity:1;transform:none;}
 
 /* ==========================================================================
-   6 · SEGUNDA DOBRA · ENGENHARIA
-   Layout da referência (título em cima à esquerda, card grande à esquerda,
-   lista numerada à direita) com a identidade do design system: papel branco,
-   stone, Inter e o acento roxo como única cor.
+   6.3 · SEGUNDA DOBRA · ANATOMIA
+   Vista de raio X: o corpo da caneta é desenhado em corte e uma varredura
+   dirigida pelo scroll revela os módulos internos da esquerda para a direita,
+   ligando cada um à sua ficha técnica.
    ========================================================================== */
-.eng{
+.anat{
   position:relative;z-index:2;
   border-top:1px solid var(--stone-200);
   background:var(--paper);
-  /* A dobra ocupa uma tela cheia e centraliza o conteúdo nela. min-height e
-     não height: se em alguma viewport o conteúdo passar de 100svh, a seção
-     cresce em vez de cortar.
-     O padding do topo precisa vencer a navbar fixa (~80px), senão o rótulo
-     nasce por baixo dela.                                                  */
   min-height:100svh;
   display:flex;align-items:center;
-  /* O padding de baixo é mais curto que o de cima porque o de cima tem uma
-     função (vencer a navbar fixa) e o de baixo não. Em telas de 768px os
-     dois iguais faziam a seção passar 15px da tela. Como há min-height com
-     centralização, encurtar embaixo não abre buraco em telas altas: sobra
-     espaço para o flex distribuir.                                        */
   padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(1.5rem,4vh,4rem);
   overflow:hidden;
-  /* a navbar é fixa: sem isto o link "Tecnologia" ancora o título por baixo dela */
   scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
 }
-/* Malha técnica de fundo, bem apagada: mesma linguagem do grid guide do DS */
-.eng::before{
-  content:'';position:absolute;inset:0;pointer-events:none;
+/* malha de prancha técnica, mais fechada que a da dobra de engenharia */
+.anat::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
   background-image:
-    linear-gradient(to right,rgba(0,0,0,0.028) 1px,transparent 1px),
-    linear-gradient(to bottom,rgba(0,0,0,0.028) 1px,transparent 1px);
-  background-size:96px 96px;
-  mask-image:radial-gradient(ellipse 72% 60% at 50% 42%,#000 0%,transparent 78%);
-  -webkit-mask-image:radial-gradient(ellipse 72% 60% at 50% 42%,#000 0%,transparent 78%);
+    linear-gradient(to right,rgba(0,0,0,0.025) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(0,0,0,0.025) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 76% 58% at 50% 52%,#000 0%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 76% 58% at 50% 52%,#000 0%,transparent 80%);
 }
-.eng__inner{position:relative;width:100%;max-width:var(--shell);margin-inline:auto;}
+.anat__atmos{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.anat__halo{
+  --w:min(70vh,700px);
+  position:absolute;left:50%;top:50%;
+  width:var(--w);height:var(--w);
+  margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) / -2);
+  background:radial-gradient(circle at 50% 50%,
+    rgba(234,234,229,0.92) 0%,rgba(245,245,245,0.38) 46%,rgba(245,245,245,0) 72%);
+  will-change:transform;
+}
+.anat__grain{
+  position:absolute;inset:0;opacity:0.026;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.anat__inner{position:relative;z-index:1;width:100%;max-width:var(--shell);margin-inline:auto;}
 
-/* --- cabeçalho ----------------------------------------------------------
-   Medidas em vh para o bloco inteiro caber numa tela de 1080.             */
-.eng__head{max-width:60ch;margin-bottom:clamp(1.5rem,3.6vh,2.6rem);}
-/* Rótulo com filete de continuação. O DS estrutura blocos com regras finas
-   (border-l nos showcases, border-t entre grupos); aqui o filete faz o
-   mesmo papel na horizontal e ancora o rótulo à grade.                    */
-.eng__label{
-  display:flex;align-items:center;gap:0.9rem;
-  margin-bottom:clamp(0.6rem,1.4vh,1rem);
+/* --- cabeçalho ----------------------------------------------------------- */
+.anat__head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:var(--gap-8);flex-wrap:wrap;
+  margin-bottom:clamp(1.25rem,3vh,2.2rem);
 }
-.eng__label::after{
-  content:'';flex:1;max-width:190px;height:1px;background:var(--stone-200);
-}
-.eng__title{
+.anat__label{display:flex;align-items:center;gap:0.9rem;margin-bottom:clamp(0.5rem,1.2vh,0.9rem);}
+.anat__label::after{content:'';flex:1;max-width:150px;height:1px;background:var(--stone-200);}
+.anat__title{
   margin:0;
-  font-size:clamp(2.1rem,4.2vw,4rem);
-  line-height:0.95;
-  font-weight:var(--fw-bold);
-  letter-spacing:var(--track-tighter);
-  color:var(--ink);
+  font-size:clamp(2rem,4vw,3.8rem);
+  line-height:0.96;font-weight:var(--fw-bold);
+  letter-spacing:var(--track-tighter);color:var(--ink);
+  perspective:900px;              /* o rotationX por caractere precisa disto */
 }
-/* Sem recorte: mesma decisão da headline da primeira dobra. A caixa de linha
-   é menor que a caixa de tinta dos glifos, e mascarar cortaria acentos,
-   descendentes e a lasca das redondas finais.                              */
-.eng__title .ln{display:block;white-space:nowrap;}
-.eng__title em{font-style:normal;color:var(--stone-400);font-weight:var(--fw-light);}
-.eng__sub{
-  margin:clamp(0.75rem,1.8vh,1.15rem) 0 0;
-  max-width:56ch;
+.anat__title .ln{display:block;}
+.anat__title em{font-style:normal;color:var(--stone-400);font-weight:var(--fw-light);}
+.anat__sub{
+  margin:0;max-width:40ch;
   font-size:clamp(0.9rem,0.95vw,1.0625rem);
   line-height:1.55;color:var(--stone-500);
 }
 
-/* --- grade da dobra ------------------------------------------------------
-   Coluna do card em "auto": quem manda na largura dele passa a ser a altura
-   (ver .probe), e a lista fica com o resto.                                */
-.eng__grid{
-  display:grid;
-  grid-template-columns:auto minmax(0,1fr);
-  gap:clamp(1.75rem,3.6vw,4.5rem);
-  align-items:center;
+/* --- a vista de raio X ---------------------------------------------------- */
+.xray{
+  position:relative;width:100%;
+  aspect-ratio:1600/210;
+  max-height:clamp(150px,23vh,250px);
+  margin-inline:auto;
+}
+.xray svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+
+/* casca: o contorno externo, sempre visível */
+.xray__shell .linha{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;}
+.xray__shell .massa{fill:var(--stone-100);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;}
+
+/* miolo: revelado pela varredura */
+.xray__reveal{
+  position:absolute;inset:0;
+  clip-path:inset(0 100% 0 0);      /* fechado no início, o scroll abre */
+  will-change:clip-path;
+}
+.xray__core .mod-corpo{fill:var(--paper);stroke:var(--ink);stroke-width:1.2;}
+.xray__core .mod-detalhe{fill:none;stroke:rgba(28,28,28,0.45);stroke-width:1;}
+.xray__core .mod-cheio{fill:rgba(28,28,28,0.14);stroke:none;}
+.xray__core .guia{stroke:rgba(28,28,28,0.3);stroke-width:1;stroke-dasharray:3 3;}
+.xray__core text{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:0.08em;fill:var(--stone-500);text-transform:uppercase;
 }
 
-/* --------------------------------------------------------------------------
-   6.1 · O CARD (foto tratada + grafo de nós sobreposto)
-   -------------------------------------------------------------------------- */
-/* O card é dirigido pela ALTURA, não pela largura: numa dobra que precisa
-   caber em 1080 a altura é o recurso escasso. Com height definida, aspect
-   ratio e justify-self:start, a largura passa a ser calculada a partir da
-   altura, e a coluna "auto" da grade se ajusta a ela.                      */
-.probe{
-  position:relative;margin:0;
-  height:min(44vh,470px);width:auto;justify-self:start;
-  aspect-ratio:1360/1000;          /* casa com o asset, sem distorcer     */
-  border-radius:var(--r-2xl);
-  border:1px solid var(--hairline-200);
-  background:var(--stone-50);
-  overflow:hidden;
-  will-change:transform;
-}
-/* Sobredimensiona 112% nos DOIS eixos, não só na altura: o card tem o mesmo
-   aspecto do arquivo (1360/1000), então esticar apenas a altura mudaria o
-   aspecto do elemento e o object-fit:cover passaria a cortar 6% de cada
-   lado, decepando a tampa e a ponta da caneta. Crescendo junto, o aspecto
-   se mantém e a folga de 6% serve só ao parallax.                          */
-/* Sem filtro: a foto entra nas cores originais do arquivo.
-
-   max-width:none é obrigatório aqui. O reset global aplica max-width:100% em
-   img, o que travava esta imagem na largura do card: o width:112% virava
-   100% e o left:-6% então a empurrava para a esquerda, deixando uma faixa
-   vazia de ~39px na direita. Com o teto liberado, os 112% valem e a foto
-   cobre o card inteiro com folga de 6% de cada lado para o parallax.      */
-.probe__img{
-  position:absolute;left:-6%;top:-6%;width:112%;height:112%;max-width:none;
-  object-fit:cover;
-  will-change:transform;
-}
-/* Só o scrim de baixo, e ele existe por legibilidade, não por decoração: a
-   legenda do card corre por cima da foto. O véu radial que havia aqui antes
-   clareava as bordas em até 72% e era o motivo de a imagem parecer que não
-   preenchia o card.                                                        */
-.probe__wash{
-  position:absolute;inset:0;pointer-events:none;
+/* linha de varredura, no ponto em que o raio X está passando */
+.xray__scan{
+  position:absolute;top:-6%;bottom:-6%;left:0;width:2px;
   background:linear-gradient(to bottom,
-    rgba(0,0,0,0) 60%,
-    rgba(0,0,0,0.16) 78%,
-    rgba(0,0,0,0.46) 100%);
-}
-
-/* varredura de scanner, passa uma vez na entrada e de novo no hover */
-.probe__scan{
-  position:absolute;top:0;bottom:0;width:34%;left:0;
-  pointer-events:none;opacity:0;
-  background:linear-gradient(to right,
-    rgba(192,132,252,0) 0%,
-    rgba(192,132,252,0.10) 45%,
-    rgba(255,255,255,0.55) 50%,
-    rgba(192,132,252,0.10) 55%,
-    rgba(192,132,252,0) 100%);
+    rgba(96,165,250,0) 0%,var(--accent) 22%,var(--accent) 78%,rgba(96,165,250,0) 100%);
+  opacity:0;pointer-events:none;
+  box-shadow:0 0 14px 2px rgba(96,165,250,0.4);
   will-change:transform,opacity;
 }
 
-.probe__links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
-/* Halo branco por baixo do traço: a linha corre sobre a foto, que muda de
-   tom ao longo do percurso, e sem o halo ela some nos trechos claros.     */
-/* Halo branco reforçado: o traço agora atravessa madeira escura e o corpo
-   branco da caneta no mesmo percurso, e sem o halo some no trecho claro.  */
-.probe__links line{
-  stroke:rgba(28,28,28,0.42);stroke-width:1;
-  vector-effect:non-scaling-stroke;
-  paint-order:stroke;
-  filter:drop-shadow(0 0 2px rgba(255,255,255,0.95));
-  transition:stroke var(--dur-fast) var(--ease-signature);
+/* --- fichas dos módulos --------------------------------------------------- */
+.mods{
+  list-style:none;margin:clamp(1.25rem,3vh,2.2rem) 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(0.75rem,1.6vw,1.5rem);
 }
-.probe__links line.is-hot{stroke:var(--accent);stroke-width:1.5;}
-
-/* Anéis concêntricos em volta do núcleo.
-
-   Centralizados por MARGEM negativa, não por translate(-50%,-50%). O GSAP
-   anima transform nestes elementos, e transform é propriedade única: se o
-   CSS também a usasse para centralizar, os dois disputariam o mesmo slot.
-   Margem percentual resolve contra a LARGURA do pai nos quatro lados, então
-   -16% de margem centraliza um quadrado de 32% nos dois eixos.            */
-.probe__rings{position:absolute;inset:0;pointer-events:none;}
-.probe__rings i{
-  position:absolute;left:50%;top:50%;
-  /* claros: agora correm sobre a madeira, e traço escuro sumiria nela */
-  border:1px solid rgba(255,255,255,0.34);border-radius:var(--r-full);
-  will-change:transform,opacity;
+.mod{
+  padding-top:clamp(0.7rem,1.6vh,1rem);
+  border-top:1px solid var(--stone-200);
+  transition:border-color var(--dur-fast) var(--ease-signature);
 }
-
-/* --- nós ---------------------------------------------------------------- */
-/* Mesma regra dos anéis: centralização por margem, transform fica livre
-   para o GSAP. Tamanho em px, então a margem também é em px.              */
-.probe__node{
-  position:absolute;left:var(--nx);top:var(--ny);
-  display:grid;place-items:center;
-  width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:var(--r-xl);
-  background:var(--glass-bg-strong);
-  backdrop-filter:blur(var(--glass-blur));
-  -webkit-backdrop-filter:blur(var(--glass-blur));
-  border:1px solid var(--hairline-200);
-  color:var(--ink);
-  box-shadow:0 6px 18px -8px rgba(0,0,0,0.16);
-  transition:border-color var(--dur-fast) var(--ease-signature),
-             box-shadow var(--dur-fast) var(--ease-signature),
-             background-color var(--dur-fast) var(--ease-signature);
-  will-change:transform,opacity;
+/* a ficha acende quando a varredura passa pelo módulo dela */
+.mod.is-on{border-color:var(--ink);}
+.mod__n{
+  display:inline-block;margin-bottom:0.45rem;
+  font-family:var(--font-mono);font-size:9px;font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-widest);color:var(--stone-400);
+  transition:color var(--dur-fast) var(--ease-signature);
 }
-.probe__node svg{width:19px;height:19px;}
-.probe__node--core{
-  width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:var(--r-full);
-  background:var(--ink);color:var(--paper);border-color:var(--ink);
-  box-shadow:0 10px 30px -10px rgba(0,0,0,0.36);
+.mod.is-on .mod__n{color:var(--accent-ink);}
+.mod h3{
+  margin:0 0 0.3rem;
+  font-size:clamp(0.85rem,0.95vw,1.0625rem);
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);
+  color:var(--stone-400);
+  transition:color var(--dur-fast) var(--ease-signature);
 }
-.probe__node--core svg{width:24px;height:24px;}
-/* rótulo minúsculo, aparece quando o nó fica ativo */
-.probe__node b{
-  position:absolute;top:calc(100% + 7px);left:50%;
-  transform:translateX(-50%);white-space:nowrap;
-  padding:0.22rem 0.44rem;border-radius:3px;
-  background:var(--glass-bg-strong);border:1px solid var(--hairline);
-  font-family:var(--font-mono);font-size:8.5px;font-weight:var(--fw-semibold);
-  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--ink);
-  opacity:0;transition:opacity var(--dur-fast) var(--ease-signature);
+.mod.is-on h3{color:var(--ink);}
+.mod p{
+  margin:0;font-size:var(--fs-xs);line-height:1.5;
+  color:var(--stone-400);
+  transition:color var(--dur-fast) var(--ease-signature);
 }
-.probe__node.is-hot{
-  border-color:var(--accent);
-  background:var(--paper);
-  box-shadow:0 10px 30px -8px rgba(192,132,252,0.55);
-}
-.probe__node.is-hot b{opacity:1;}
-.probe__node .pulse{
-  position:absolute;inset:-1px;border-radius:inherit;
-  border:1px solid var(--accent);opacity:0;pointer-events:none;
-}
-.probe__node.is-hot .pulse{animation:node-pulse 1.8s var(--ease-in-out) infinite;}
-@keyframes node-pulse{
-  0%{opacity:0.7;transform:scale(1);}
-  100%{opacity:0;transform:scale(1.5);}
+.mod.is-on p{color:var(--stone-500);}
+/* o valor de cada módulo, no mesmo tratamento da dobra de engenharia */
+.mod b{
+  font-weight:var(--fw-bold);color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 
-/* legenda do card */
-/* Legenda sobre a foto: texto claro sobre o scrim, não mais stone sobre
-   fundo claro.                                                            */
-.probe__meta{
-  position:absolute;left:16px;bottom:13px;right:16px;
-  display:flex;align-items:center;gap:0.5rem;
+/* leitura de progresso da varredura */
+.anat__readout{
+  display:flex;align-items:center;gap:0.6rem;
   font-family:var(--font-mono);font-size:var(--fs-micro);
-  text-transform:uppercase;letter-spacing:var(--track-widest);
-  color:rgba(255,255,255,0.88);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
 }
-.probe__meta i{
+.anat__readout b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.anat__readout i{
   width:5px;height:5px;border-radius:var(--r-full);background:var(--live);flex:none;
   animation:live-pulse 2s var(--ease-in-out) infinite;
 }
-.probe__meta span:last-child{margin-left:auto;color:rgba(255,255,255,0.62);}
 
-/* --------------------------------------------------------------------------
-   6.2 · A LISTA NUMERADA
-   -------------------------------------------------------------------------- */
-.beams{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(0.5rem,1.6vh,1.1rem);}
-.beam{
-  display:grid;grid-template-columns:auto minmax(0,1fr);
-  gap:clamp(0.9rem,1.5vw,1.3rem);
-  padding:clamp(0.6rem,1.4vh,0.95rem) clamp(0.8rem,1.4vw,1.1rem);
-  border-radius:var(--r-xl);
-  border:1px solid transparent;
-  cursor:default;
-  transition:background-color var(--dur-fast) var(--ease-signature),
-             border-color var(--dur-fast) var(--ease-signature),
-             transform var(--dur-fast) var(--ease-signature);
-  will-change:transform,opacity;
+/* ==========================================================================
+   6.6 · TERCEIRA DOBRA · O PAINEL
+
+   Um painel escuro sobre a página clara, no formato bento: quatro células,
+   cada uma com um instrumento próprio. A ideia é que o painel esteja LIGADO,
+   e não ilustrado: o osciloscópio corre, a pílula percorre o trilho, o ponto
+   de captura pulsa. A caneta não aparece aqui porque a dobra não é sobre a
+   peça, é sobre o que ela está fazendo enquanto você escreve.
+
+   Por que escuro numa página de papel: as duas primeiras dobras são brancas.
+   O DS tem componentes dark (bg-stone-900, border-white/10, texto white/50) e
+   é justamente esse conjunto que está sendo usado aqui, então o contraste
+   marca a virada de assunto sem sair da identidade.
+   ========================================================================== */
+.painel{
+  position:relative;z-index:2;
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(1.5rem,3.4vh,2.6rem);
+  padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  background:var(--surface);
+  border-top:1px solid var(--stone-200);
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
 }
-/* Separador entre itens, no padrão "border-t border-stone-100" que o DS usa
-   para dividir grupos dentro de um mesmo bloco.                           */
-.beam + .beam{border-top:1px solid var(--stone-100);border-radius:0;}
-.beam:hover,.beam.is-hot{
-  background:var(--stone-50);
-  border-color:var(--hairline);
-}
-.beam__num{
-  width:42px;height:42px;border-radius:var(--r-full);flex:none;
-  display:grid;place-items:center;
-  border:1px solid var(--stone-200);background:var(--paper);
-  font-family:var(--font-mono);font-size:var(--fs-micro);font-weight:var(--fw-semibold);
-  letter-spacing:0.06em;color:var(--stone-500);
-  transition:all var(--dur-fast) var(--ease-signature);
-}
-.beam:hover .beam__num,.beam.is-hot .beam__num{
-  background:var(--accent);border-color:var(--accent);color:var(--ink);
-}
-/* O título desliza no hover, e não o bloco inteiro: é o gesto que o DS usa
-   nos seus próprios headings (group-hover:translate-x-4).                 */
-.beam h3{
-  margin:0 0 0.35rem;
-  font-size:clamp(1rem,1.25vw,var(--fs-xl));
+.painel__head{width:100%;max-width:var(--shell);margin:0 auto;}
+.painel__label{display:block;margin-bottom:clamp(0.4rem,1vh,0.8rem);}
+.painel__title{
+  margin:0;font-size:clamp(2rem,4.4vw,3.9rem);line-height:0.98;
   font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);color:var(--ink);
-  transition:transform var(--dur-fast) var(--ease-signature);
+  perspective:900px;
 }
-.beam:hover h3,.beam.is-hot h3{transform:translateX(6px);}
-/* Teto de medida: a coluna da lista fica larga em telas grandes, e sem isto
-   a linha passava de 90 caracteres, bem acima do confortável de leitura.  */
-.beam p{margin:0;max-width:68ch;font-size:var(--fs-sm);line-height:1.6;color:var(--stone-500);}
+.painel__title em{font-style:normal;color:var(--stone-400);}
 
-/* Destaque dos valores.
-
-   Sai o chip com caixa, borda e fundo, que lia como tecla de teclado ou
-   trecho de código. Entra ênfase tipográfica: o valor em ink, peso bold e
-   numerais tabulares, sublinhado por um filete de acento. Assim o número
-   pertence à frase em vez de ser um objeto colado nela, e o contraste vem
-   de peso e cor contra o stone-500 do corpo do texto.
-
-   O filete não é invenção: é o mesmo gesto do input do design system, que
-   usa border-b-2 border-stone-200 e escurece para stone-900 no foco. Aqui
-   ele engrossa e escurece para ink quando o item recebe o cursor.
-
-   O filete é um elemento de verdade (o <i> dentro do valor) e não um
-   background nem um ::after. Motivo: ele se desenha na entrada, e a única
-   propriedade que o GSAP interpola sem surpresa é transform. Tentei antes
-   animar background-size de "0% 2px" para "100% 2px" e o tween não
-   interpolou o valor composto, deixando o estilo inline travado em 0% e o
-   filete invisível. Com scaleX isso não acontece, e sem JS ele nasce em
-   escala 1, ou seja, visível.                                              */
-.chip{
-  position:relative;
-  display:inline-block;
-  font-style:normal;
-  font-weight:var(--fw-bold);
-  font-variant-numeric:tabular-nums;
-  letter-spacing:-0.01em;
-  color:var(--ink);
-  white-space:nowrap;
+/* --- a caixa escura -------------------------------------------------------- */
+.painel__shell{
+  position:relative;width:100%;max-width:var(--shell);margin:0 auto;
 }
-.chip i{
-  position:absolute;left:0;right:0;bottom:-0.18em;
-  height:2px;border-radius:1px;
+
+.bento{
+  display:grid;
+  grid-template-columns:1.85fr 1fr;
+  gap:clamp(0.6rem,0.9vw,1rem);
+}
+/* Card claro do DS: bg-white, borda fininha, shadow-sm, e o levantar de
+   .glass-card:hover no lugar do brilho que existia sobre o fundo escuro. */
+.cel{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  padding:clamp(1.25rem,2vw,2.1rem);
+  border-radius:clamp(0.9rem,1.3vw,1.35rem);
+  background:var(--paper);
+  border:1px solid var(--stone-200);
+  box-shadow:0 1px 2px rgba(28,28,28,0.04);
+  transition:box-shadow var(--dur-fast) var(--ease-signature),
+             transform var(--dur-fast) var(--ease-signature);
+}
+.cel:hover{transform:translateY(-5px);box-shadow:var(--shadow-card);}
+.cel__t{
+  margin:0;font-size:clamp(1.05rem,1.5vw,1.5rem);line-height:1.15;
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);color:var(--ink);
+}
+/* stone-500 e não stone-400: neste corpo de texto o 400 fica em 2,3:1     */
+.cel__t em{font-style:normal;color:var(--stone-500);}
+.cel__b{
+  margin:clamp(0.5rem,1.1vh,0.85rem) 0 0;max-width:46ch;
+  font-size:var(--fs-sm);line-height:1.55;color:var(--stone-500);
+}
+.cel__cap{
+  margin:clamp(0.8rem,1.6vh,1.2rem) 0 0;text-align:center;
+  font-size:var(--fs-xs);line-height:1.45;color:var(--stone-500);
+}
+
+/* --- A · captura contínua -------------------------------------------------- */
+.cel--capta{min-height:clamp(280px,34vh,400px);}
+/* Altura fixa e canvas fora do fluxo de propósito: com flex:1 e um canvas
+   de height:100% dentro, a altura medida do canvas volta a alimentar a
+   altura da célula e a caixa cresce a cada quadro.                       */
+.osc{
+  position:relative;height:clamp(118px,19vh,206px);
+  margin-top:auto;padding-top:clamp(0.9rem,2.2vh,1.6rem);
+}
+.osc canvas{position:absolute;inset:0;display:block;width:100%;height:100%;}
+.osc__tag{
+  position:absolute;top:0;right:0;text-transform:none;
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.35rem 0.7rem;border-radius:var(--r-full);
+  background:var(--stone-50);border:1px solid var(--stone-200);
+  color:var(--stone-500);
+}
+/* o mesmo ponto pulsante do badge "System Active" do DS */
+.dot-live{
+  width:6px;height:6px;border-radius:var(--r-full);background:var(--live);
+  animation:live-pulse 2s var(--ease-in-out) infinite;
+}
+
+/* --- B · autonomia --------------------------------------------------------- */
+.cel--auto{align-items:center;justify-content:center;}
+.barras{
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:clamp(0.45rem,0.8vw,0.8rem);
+  height:clamp(110px,17vh,168px);
+}
+.barra{
+  width:clamp(13px,1.15vw,20px);border-radius:var(--r-full);
+  background:var(--stone-200);
+  transform:scaleY(0);transform-origin:50% 100%;
+}
+/* Sombra colorida no lugar do halo: sobre papel um glow vira névoa.      */
+.barra--alta{
   background:var(--accent);
-  transform-origin:left center;
-  will-change:transform;
-  transition:height var(--dur-fast) var(--ease-signature),
+  box-shadow:0 6px 18px -6px rgba(96,165,250,0.7);
+}
+.selo{
+  display:inline-block;margin-bottom:clamp(0.7rem,1.6vh,1.1rem);
+  padding:0.34rem 0.8rem;border-radius:var(--r-full);
+  background:var(--accent);color:var(--ink);
+  font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:var(--track-wide);
+  box-shadow:0 6px 16px -6px rgba(96,165,250,0.75);
+}
+
+/* --- C · trilho ------------------------------------------------------------ */
+.cel--fluxo{
+  flex-direction:row;align-items:center;
+  gap:clamp(1.25rem,2.6vw,3rem);
+}
+.cel--fluxo > .fluxo__txt{flex:1 1 52%;}
+/* O trilho é onde a pílula anda. Centragem vertical por flex, e não por
+   translateY: o transform da pílula pertence ao GSAP.                    */
+.trilho{
+  position:relative;flex:1 1 44%;align-self:stretch;
+  display:flex;align-items:center;min-height:clamp(120px,18vh,180px);
+}
+.trilho::before{
+  content:'';position:absolute;left:0;right:0;top:50%;height:1px;
+  background:var(--stone-200);
+}
+.trilho__ponto{
+  position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;
+  border-radius:var(--r-full);background:var(--stone-300);
+}
+.trilho__ponto--a{left:0;}
+.trilho__ponto--b{right:0;background:var(--accent);}
+.trilho__rot{
+  position:absolute;top:calc(50% + 1.05rem);
+  color:var(--stone-400);text-transform:none;
+}
+.trilho__rot--a{left:0;}
+.trilho__rot--b{right:0;color:var(--accent-ink);}
+.pilula{
+  position:relative;z-index:2;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.5rem 0.95rem;border-radius:var(--r-full);
+  background:var(--accent);color:var(--ink);
+  font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:var(--track-wide);
+  box-shadow:0 8px 20px -6px rgba(96,165,250,0.75);
+}
+.pilula i{font-style:normal;opacity:0.65;}
+
+/* --- D · memória ----------------------------------------------------------- */
+.cel--mem{justify-content:center;}
+.cluster{display:flex;align-items:center;margin-bottom:clamp(0.9rem,2vh,1.4rem);}
+.cluster__c{
+  width:clamp(38px,3vw,46px);height:clamp(38px,3vw,46px);
+  border-radius:var(--r-full);display:grid;place-items:center;
+}
+.cluster__c--1{
+  background:var(--stone-100);border:1px solid var(--stone-200);
+  color:var(--stone-500);
+}
+.cluster__c--2{
+  margin-left:-12px;background:var(--accent);color:var(--ink);
+  font-weight:var(--fw-bold);font-size:var(--fs-lg);line-height:1;
+  border:2px solid var(--paper);
+  box-shadow:0 6px 16px -6px rgba(96,165,250,0.75);
+}
+
+/* ==========================================================================
+   6.7 · QUARTA DOBRA · ASSINE
+
+   O fecho devolve o traço para quem está lendo. A página inteira falou de
+   captura, pressão e vetor; aqui a pessoa desenha e vê as três coisas
+   acontecerem no próprio gesto: a espessura responde à velocidade, o HUD
+   conta as amostras e o botão exporta o desenho em SVG de verdade.
+
+   Esta seção também é o destino de #filosofia, #pre-venda e #contato, que
+   a navbar prometia e nenhuma seção entregava.
+   ========================================================================== */
+.assine{
+  position:relative;z-index:2;
+  min-height:100svh;display:flex;align-items:center;
+  padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  background:var(--paper);
+  border-top:1px solid var(--stone-200);
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
+}
+.assine__wrap{width:100%;max-width:1080px;margin:0 auto;text-align:center;}
+.assine__label{display:block;margin-bottom:clamp(0.45rem,1.1vh,0.85rem);}
+.assine__title{
+  margin:0;font-size:clamp(2.1rem,5vw,4.2rem);line-height:0.98;
+  font-weight:var(--fw-black);letter-spacing:var(--track-tighter);color:var(--ink);
+  perspective:900px;
+}
+.assine__title em{font-style:normal;color:var(--accent-ink);}
+.assine__sub{
+  margin:clamp(0.7rem,1.8vh,1.15rem) auto 0;max-width:58ch;
+  font-size:var(--fs-base);line-height:1.6;color:var(--stone-500);
+}
+
+/* --- retomada das três dobras --------------------------------------------- */
+.recap{
+  display:flex;justify-content:center;flex-wrap:wrap;
+  gap:clamp(0.45rem,1.2vw,0.9rem);
+  margin:clamp(1.1rem,2.8vh,1.9rem) 0 0;padding:0;list-style:none;
+}
+.recap a{
+  display:inline-flex;align-items:center;gap:0.65rem;
+  padding:0.5rem 1rem;border-radius:var(--r-full);
+  border:1px solid var(--stone-200);background:var(--stone-50);
+  transition:border-color var(--dur-fast) var(--ease-signature),
              background-color var(--dur-fast) var(--ease-signature);
 }
-.beam:hover .chip i,.beam.is-hot .chip i{height:3px;background:var(--ink);}
-
-/* rodapé da dobra */
-.eng__foot{
-  display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem var(--gap-8);
-  margin-top:clamp(1.5rem,3.4vh,2.4rem);
-  padding-top:clamp(0.9rem,2vh,1.4rem);
-  border-top:1px solid var(--stone-200);
+.recap a:hover{border-color:var(--stone-400);background:var(--paper);}
+.recap b{
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  color:var(--ink);letter-spacing:var(--track-tighter);
 }
-.eng__foot span{font-family:var(--font-mono);font-size:var(--fs-micro);
-  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);}
-.eng__foot b{color:var(--ink);font-weight:var(--fw-semibold);}
+.recap small{font-size:0.72em;font-weight:var(--fw-medium);color:var(--stone-400);margin-left:0.22em;}
+
+/* --- a área de assinatura -------------------------------------------------- */
+.pad{
+  position:relative;margin:clamp(1.1rem,2.8vh,1.9rem) 0 0;
+  height:clamp(186px,29vh,290px);
+  border-radius:var(--r-2xl);
+  border:1px solid var(--stone-200);background:var(--stone-50);
+  overflow:hidden;
+  transition:border-color var(--dur-fast) var(--ease-signature),
+             box-shadow var(--dur-fast) var(--ease-signature);
+}
+.pad:hover{border-color:var(--stone-300);}
+.pad.is-ativo{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+/* touch-action:none, senão no telefone o gesto vira rolagem da página */
+.pad canvas{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  cursor:crosshair;touch-action:none;
+}
+.pad__base{
+  position:absolute;left:9%;right:9%;bottom:33%;height:1px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--stone-300) 0 6px,transparent 6px 12px);
+}
+.pad__hint{
+  position:absolute;left:0;right:0;bottom:clamp(0.7rem,1.8vh,1.1rem);
+  font-size:var(--fs-sm);color:var(--stone-400);pointer-events:none;
+  transition:opacity var(--dur-fast) var(--ease-signature);
+}
+.pad.is-usado .pad__hint{opacity:0;}
+
+/* --- leitura e ações ------------------------------------------------------- */
+.assine__hud{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:clamp(0.8rem,2vw,1.7rem);
+  margin-top:clamp(0.75rem,1.7vh,1.15rem);
+}
+.assine__hud b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.assine__acoes{display:flex;gap:0.45rem;}
+.assine__acoes button{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);
+  color:var(--stone-500);padding:0.38rem 0.78rem;
+  border-radius:var(--r-full);border:1px solid var(--stone-200);
+  background:transparent;cursor:pointer;
+  transition:border-color var(--dur-fast) var(--ease-signature),
+             color var(--dur-fast) var(--ease-signature);
+}
+.assine__acoes button:hover:not(:disabled){border-color:var(--stone-400);color:var(--ink);}
+.assine__acoes button:disabled{opacity:0.38;cursor:not-allowed;}
+
+/* --- chamada --------------------------------------------------------------- */
+.assine__cta{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:clamp(0.8rem,2vw,1.5rem);
+  margin-top:clamp(1.1rem,2.8vh,1.9rem);
+}
+.assine__cta .cta{margin-top:0;}
+.assine__lote{display:inline-flex;align-items:center;gap:0.55rem;}
+.assine__contato{
+  margin:clamp(0.8rem,1.9vh,1.3rem) 0 0;
+  font-size:var(--fs-xs);color:var(--stone-400);
+}
+.assine__contato a{color:var(--stone-500);border-bottom:1px solid var(--stone-300);}
+.assine__contato a:hover{color:var(--ink);border-color:var(--ink);}
 
 /* ==========================================================================
    7 · RESPONSIVO
@@ -1038,23 +1158,43 @@ a{color:inherit;text-decoration:none;}
   .atmos__glow--warm{width:min(56vw,340px);}
   .atmos__grain{opacity:0.025;}
 
-  /* --- segunda dobra em coluna ---
-     Aqui a dobra deixa de ser "uma tela": empilhada, ela precisa rolar.   */
-  .eng{min-height:0;display:block;padding-top:clamp(3.5rem,8vh,5rem);}
-  .probe{height:auto;width:100%;justify-self:stretch;}
-  .eng__grid{grid-template-columns:1fr;gap:clamp(2rem,5vh,3rem);}
-  .eng__head{margin-bottom:clamp(2rem,5vh,3rem);}
-  .eng__title{font-size:clamp(1.9rem,8.4vw,3rem);}
-  /* aqui a linha PODE quebrar: o título é longo e a tela é estreita. Não é
-     a headline da primeira dobra, onde a quebra é escrita à mão.          */
-  .eng__title .ln{white-space:normal;}
-  .eng::before{background-size:64px 64px;}
-  /* nós menores, senão dominam um card de largura total */
-  .probe__node{width:36px;height:36px;margin:-18px 0 0 -18px;}
-  .probe__node svg{width:16px;height:16px;}
-  .probe__node--core{width:50px;height:50px;margin:-25px 0 0 -25px;}
-  .probe__node--core svg{width:20px;height:20px;}
-  .beam:hover h3,.beam.is-hot h3{transform:none;}
+  /* --- dobra de anatomia: deixa de ser "uma tela" e passa a rolar ---
+     O corte tem quase 8:1 de proporção e nessa largura viraria um fio numa
+     tela de telefone, então ganha altura relativa. As fichas viram duas
+     colunas, e o cabeçalho deixa de ser lado a lado.                      */
+  .anat{min-height:0;display:block;padding-top:clamp(3.5rem,8vh,5rem);}
+  .anat__head{display:block;}
+  .anat__sub{max-width:100%;margin-top:clamp(0.75rem,2vh,1.1rem);}
+  .anat__title{font-size:clamp(1.8rem,7.6vw,2.6rem);perspective:none;}
+  .xray{max-height:none;aspect-ratio:1600/330;}
+  .mods{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(0.9rem,3vw,1.4rem);}
+  .anat__halo{--w:min(58vw,340px);}
+  .anat__grain{opacity:0.02;}
+  .anat::before{background-size:38px 38px;}
+
+  /* --- terceira dobra em tela estreita ---
+     Duas colunas de bento não cabem num telefone: vira coluna única e o
+     card do fluxo desempilha o trilho de cima do texto. Nada some.       */
+  .painel{min-height:0;display:block;}
+  .painel__head{margin-bottom:clamp(1.25rem,4vh,2rem);}
+  .painel__title{font-size:clamp(1.8rem,7.6vw,2.6rem);perspective:none;}
+  .bento{grid-template-columns:1fr;}
+  .cel--capta{min-height:0;}
+  .osc{min-height:150px;height:150px;}
+  .cel--fluxo{flex-direction:column;align-items:stretch;}
+  .cel--fluxo > .fluxo__txt{flex:0 0 auto;}
+  .trilho{flex:0 0 auto;min-height:96px;align-self:auto;}
+  /* --- quarta dobra em tela estreita ---
+     A prancheta continua: desenhar com o dedo funciona e é o ponto da
+     dobra. Só encolhe e o HUD passa a caber em duas linhas.              */
+  .assine{min-height:0;display:block;}
+  .assine__title{font-size:clamp(1.8rem,8vw,2.6rem);perspective:none;}
+  .assine__sub{font-size:var(--fs-sm);}
+  .pad{height:clamp(160px,26vh,220px);}
+  .recap{gap:0.45rem;}
+  .recap a{padding:0.45rem 0.8rem;gap:0.5rem;}
+  .assine__cta{flex-direction:column;gap:0.8rem;}
+  .assine__cta .cta{width:100%;justify-content:center;}
 }
 
 @media (max-width:520px){
@@ -1078,6 +1218,14 @@ a{color:inherit;text-decoration:none;}
   .js-fade{opacity:1 !important;transform:none !important;}
   #particles,.cursor-glow,.hud__scrollhint{display:none;}
   .callout{opacity:1;}
+
+  /* --- terceira dobra sem laço ---
+     O painel para de correr, mas continua inteiro: barras cheias, pílula
+     no início do trilho e osciloscópio num quadro parado.                */
+  .barra{transform:scaleY(1) !important;}
+  /* --- quarta dobra sem entrada animada ---
+     A prancheta segue ativa: quem move o traço é a pessoa, não a página. */
+  .pad,.recap li,.assine__hud,.assine__cta,.assine__contato{opacity:1 !important;}
 }
 </style>
 </head>
@@ -1213,7 +1361,7 @@ a{color:inherit;text-decoration:none;}
       </div>
 
       <h1 class="lede__title" id="hero-title">
-        <span class="ln">precisão</span>
+        <span class="ln">Precisão</span>
         <span class="ln">que você</span>
         <span class="ln">sente</span>
       </h1>
@@ -1327,139 +1475,284 @@ a{color:inherit;text-decoration:none;}
 </section>
 
 <!-- ========================================================================
-     SEGUNDA DOBRA · ENGENHARIA
+     SEGUNDA DOBRA · ANATOMIA
+     A dobra 1 mostrou o produto em movimento. Esta abre o corpo: uma
+     varredura de raio X dirigida pelo scroll revela, da tampa até a ponta,
+     o que existe dentro da caneta. A dobra seguinte trata dos materiais.
      ======================================================================== -->
-<section class="eng" id="tecnologia" aria-labelledby="eng-title">
-  <div class="eng__inner">
+<section class="anat" id="tecnologia" aria-labelledby="anat-title">
 
-    <header class="eng__head">
-      <span class="u-mono eng__label js-eng-fade">02 / Engenharia</span>
-      <h2 class="eng__title" id="eng-title">
-        <span class="ln">Engenharia</span>
-        <span class="ln">aeroespacial, <em>em 18 g</em></span>
-      </h2>
-      <p class="eng__sub js-eng-fade">
-        Nada aqui foi emprestado da papelaria. Cada componente da AXIS passa
-        pelos mesmos ensaios de qualificação de um instrumento de voo: liga
-        certificada, tinta pressurizada e material inteligente.
+  <div class="anat__atmos" aria-hidden="true">
+    <div class="anat__halo" id="anat-halo"></div>
+    <div class="anat__grain"></div>
+  </div>
+
+  <div class="anat__inner">
+
+    <header class="anat__head">
+      <div>
+        <span class="u-mono anat__label">02 / Anatomia</span>
+        <h2 class="anat__title" id="anat-title">
+          <span class="ln">O que existe</span>
+          <span class="ln"><em>dentro dela</em></span>
+        </h2>
+      </div>
+      <div>
+        <p class="anat__sub" id="anat-sub">
+          Cinco módulos entre a tampa e a ponta. Role para abrir o corpo e
+          percorrer cada um deles.
+        </p>
+        <p class="anat__readout" id="anat-readout" style="margin:0.9rem 0 0">
+          <i aria-hidden="true"></i>
+          <span>Varredura <b id="anat-pct">00</b>%</span>
+        </p>
+      </div>
+    </header>
+
+    <!-- ---------- vista de raio X ---------- -->
+    <div class="xray" id="xray" role="img"
+         aria-label="Corte técnico da AXIS.PEN mostrando, da tampa para a ponta: fecho magnético, rádio e memória, processador e sensores, bateria de estado sólido, e cartucho pressurizado com ponta de 0,3 mm.">
+
+      <!-- a casca externa, sempre visível -->
+      <svg class="xray__shell" viewBox="0 0 1600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <!-- clipe da tampa -->
+        <rect class="massa" x="132" y="48" width="168" height="14" rx="7"/>
+        <rect class="massa" x="286" y="48" width="16" height="30" rx="6"/>
+        <!-- tampa -->
+        <rect class="massa" x="60" y="70" width="380" height="70" rx="35"/>
+        <!-- corpo -->
+        <rect class="linha" x="432" y="77" width="800" height="56" rx="10"/>
+        <!-- Cone de pega, virola e ponta.
+             Na primeira versão o cone tinha 226 unidades e a ponta 88, o que
+             desenhava uma agulha em vez de uma caneta. Encurtados para 168 e
+             52: a proporção passa a bater com a foto do produto.          -->
+        <path class="linha" d="M1232 78 L1400 94 L1400 116 L1232 132 Z"/>
+        <rect class="massa" x="1396" y="93" width="46" height="24" rx="6"/>
+        <path class="massa" d="M1440 100 L1492 104.2 L1492 105.8 L1440 110 Z"/>
+        <!-- eixo de simetria, marca de prancha técnica -->
+        <line x1="40" y1="105" x2="1560" y2="105"
+              stroke="rgba(28,28,28,0.16)" stroke-width="1" stroke-dasharray="14 6 3 6"/>
+      </svg>
+
+      <!-- o miolo, revelado pela varredura -->
+      <div class="xray__reveal" id="xray-reveal">
+        <svg class="xray__core" viewBox="0 0 1600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+
+          <!-- 01 · fecho magnético: dois anéis de ímã -->
+          <rect class="mod-corpo" x="330" y="83" width="20" height="44" rx="5"/>
+          <rect class="mod-corpo" x="358" y="83" width="20" height="44" rx="5"/>
+          <path class="mod-cheio" d="M334 88h12v34h-12z M362 88h12v34h-12z"/>
+          <line class="guia" x1="354" y1="83" x2="354" y2="34"/>
+          <text x="354" y="28" text-anchor="middle">01</text>
+
+          <!-- 02 · rádio e memória: placa com antena serpentina -->
+          <rect class="mod-corpo" x="462" y="86" width="168" height="38" rx="6"/>
+          <path class="mod-detalhe"
+                d="M476 105h12v-9h12v18h12v-18h12v18h12v-9h12"/>
+          <rect class="mod-cheio" x="576" y="94" width="44" height="22" rx="3"/>
+          <line class="guia" x1="546" y1="124" x2="546" y2="176"/>
+          <text x="546" y="190" text-anchor="middle">02</text>
+
+          <!-- 03 · processador e sensores inerciais -->
+          <rect class="mod-corpo" x="662" y="86" width="146" height="38" rx="6"/>
+          <rect class="mod-cheio" x="696" y="95" width="34" height="20" rx="3"/>
+          <path class="mod-detalhe" d="M680 95v20 M746 95v20 M764 95v20"/>
+          <circle class="mod-detalhe" cx="783" cy="105" r="7"/>
+          <line class="guia" x1="735" y1="86" x2="735" y2="34"/>
+          <text x="735" y="28" text-anchor="middle">03</text>
+
+          <!-- 04 · bateria de estado sólido: células empilhadas -->
+          <rect class="mod-corpo" x="842" y="84" width="246" height="42" rx="7"/>
+          <path class="mod-cheio" d="M854 92h50v26h-50z M912 92h50v26h-50z M970 92h50v26h-50z"/>
+          <path class="mod-detalhe" d="M1028 92h48v26h-48z"/>
+          <line class="guia" x1="965" y1="126" x2="965" y2="176"/>
+          <text x="965" y="190" text-anchor="middle">04</text>
+
+          <!-- 05 · cartucho pressurizado, do corpo até a ponta -->
+          <path class="mod-corpo" d="M1112 95 h282 a4 4 0 0 1 0 20 h-282 a4 4 0 0 1 0 -20 z"/>
+          <path class="mod-cheio" d="M1120 100h236v10h-236z"/>
+          <path class="mod-detalhe" d="M1442 104 L1488 105 L1442 106"/>
+          <line class="guia" x1="1255" y1="95" x2="1255" y2="34"/>
+          <text x="1255" y="28" text-anchor="middle">05</text>
+
+        </svg>
+      </div>
+
+      <i class="xray__scan" id="xray-scan" aria-hidden="true"></i>
+    </div>
+
+    <!-- ---------- fichas ---------- -->
+    <ol class="mods" id="mods">
+      <li class="mod" data-at="0.228">
+        <span class="mod__n">01</span>
+        <h3>Fecho magnético</h3>
+        <p>Dois anéis de neodímio <b>N52</b> alinham a tampa em qualquer ângulo. Sem rosca, sem desgaste, <b>8.000</b> ciclos em ensaio.</p>
+      </li>
+      <li class="mod" data-at="0.341">
+        <span class="mod__n">02</span>
+        <h3>Rádio e memória</h3>
+        <p>Bluetooth <b>LE 5.3</b> e <b>4 GB</b> internos guardam cerca de <b>50.000</b> páginas mesmo sem telefone por perto.</p>
+      </li>
+      <li class="mod" data-at="0.459">
+        <span class="mod__n">03</span>
+        <h3>Processador e sensores</h3>
+        <p>Núcleo de <b>32 bits</b> lê sete células de pressão e uma IMU de seis eixos a <b>240 Hz</b>.</p>
+      </li>
+      <li class="mod" data-at="0.603">
+        <span class="mod__n">04</span>
+        <h3>Bateria de estado sólido</h3>
+        <p><b>40 h</b> de escrita contínua, recarga por indução e <b>1.200</b> ciclos até perder 20% da carga.</p>
+      </li>
+      <li class="mod" data-at="0.784">
+        <span class="mod__n">05</span>
+        <h3>Cartucho e ponta</h3>
+        <p>Tinta pressurizada a <b>0,3 bar</b> em ponta de carboneto de tungstênio de <b>0,3 mm</b>. Escreve de cabeça para baixo.</p>
+      </li>
+    </ol>
+
+  </div>
+</section>
+<!-- ========================================================================
+     TERCEIRA DOBRA · O PAINEL
+     Bento escuro com quatro instrumentos ligados. Cada célula mostra um
+     sistema da caneta em operação, em vez de descrever o sistema.
+     ======================================================================== -->
+<section class="painel" id="materiais" aria-labelledby="painel-title">
+
+  <header class="painel__head">
+    <span class="u-mono painel__label">03 / Sistemas</span>
+    <h2 class="painel__title" id="painel-title">Sete sistemas. <em>Um gesto.</em></h2>
+  </header>
+
+  <div class="painel__shell" id="painel-shell">
+    <div class="bento">
+
+      <!-- A · captura contínua -->
+      <article class="cel cel--capta">
+        <h3 class="cel__t">Captura <em>contínua</em></h3>
+        <p class="cel__b">
+          Sete células piezoelétricas leem força, inclinação e velocidade
+          240 vezes por segundo. O traço que sai no papel é o mesmo que
+          entra na memória, sem uma etapa no meio.
+        </p>
+        <div class="osc">
+          <canvas id="osc-canvas"></canvas>
+          <span class="osc__tag u-mono" aria-hidden="true">
+            <i class="dot-live"></i>240 Hz
+          </span>
+        </div>
+      </article>
+
+      <!-- B · autonomia -->
+      <article class="cel cel--auto">
+        <span class="selo" id="painel-selo">12× mais</span>
+        <div class="barras" id="painel-barras" aria-hidden="true">
+          <span class="barra" style="height:38%"></span>
+          <span class="barra" style="height:54%"></span>
+          <span class="barra barra--alta" style="height:100%"></span>
+          <span class="barra" style="height:46%"></span>
+          <span class="barra" style="height:31%"></span>
+        </div>
+        <p class="cel__cap">Horas de escrita por carga, contra a média da categoria.</p>
+      </article>
+
+      <!-- C · do papel ao arquivo -->
+      <article class="cel cel--fluxo">
+        <div class="trilho" id="painel-trilho" aria-hidden="true">
+          <span class="trilho__ponto trilho__ponto--a"></span>
+          <span class="trilho__ponto trilho__ponto--b"></span>
+          <span class="trilho__rot trilho__rot--a u-mono">papel</span>
+          <span class="trilho__rot trilho__rot--b u-mono">arquivo</span>
+          <span class="pilula" id="painel-pilula">Gesto <i>→</i> Vetor</span>
+        </div>
+        <div class="fluxo__txt">
+          <h3 class="cel__t">Do papel ao <em>arquivo</em></h3>
+          <p class="cel__b">
+            Cada traço vira vetor editável antes de você levantar a caneta.
+            Sem digitalizar, sem fotografar, sem redesenhar.
+          </p>
+        </div>
+      </article>
+
+      <!-- D · memória local -->
+      <article class="cel cel--mem">
+        <div class="cluster" aria-hidden="true">
+          <span class="cluster__c cluster__c--1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <rect x="7" y="7" width="10" height="10" rx="2"/>
+              <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>
+            </svg>
+          </span>
+          <span class="cluster__c cluster__c--2">+</span>
+        </div>
+        <h3 class="cel__t">Memória <em>local</em></h3>
+        <p class="cel__b">
+          Mil páginas guardadas no próprio corpo. Sincroniza quando você
+          quiser e continua funcionando quando você não quiser.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+<!-- ========================================================================
+     QUARTA DOBRA · ASSINE
+     Fecho e chamada. A área de assinatura devolve para quem lê aquilo que
+     as três dobras anteriores descreveram: captura, pressão e vetor.
+     ======================================================================== -->
+<section class="assine" id="filosofia" aria-labelledby="assine-title">
+  <div class="assine__wrap">
+
+    <header>
+      <span class="u-mono assine__label">04 / O convite</span>
+      <h2 class="assine__title" id="assine-title">A última linha é <em>sua</em>.</h2>
+      <p class="assine__sub">
+        Você viu o corpo, os sistemas e o traço. Falta a parte que nenhuma
+        engenharia resolve. Assine abaixo: a espessura responde à sua
+        velocidade, exatamente como responderia no papel.
       </p>
     </header>
 
-    <div class="eng__grid">
+    <!-- retomada: cada número leva de volta à dobra onde ele apareceu -->
+    <ul class="recap">
+      <li><a href="#hero"><span class="u-mono">01 / Precisão</span><b>0,3<small>mm</small></b></a></li>
+      <li><a href="#tecnologia"><span class="u-mono">02 / Corpo</span><b>18<small>g</small></b></a></li>
+      <li><a href="#materiais"><span class="u-mono">03 / Sistemas</span><b>240<small>Hz</small></b></a></li>
+    </ul>
 
-      <!-- ---------- card: foto tratada + grafo de nós ---------- -->
-      <figure class="probe" id="probe">
-        <img class="probe__img" id="probe-img"
-             src="assets/raw_files/PenImage_color.jpg"
-             alt="Corpo monobloco da AXIS.PEN em liga de titânio, sobre a bancada de calibração." />
-        <div class="probe__wash"></div>
-        <div class="probe__scan" id="probe-scan" aria-hidden="true"></div>
-
-        <div class="probe__rings" id="probe-rings" aria-hidden="true">
-          <i style="width:32%;aspect-ratio:1;margin:-16% 0 0 -16%"></i>
-          <i style="width:52%;aspect-ratio:1;margin:-26% 0 0 -26%"></i>
-          <i style="width:74%;aspect-ratio:1;margin:-37% 0 0 -37%"></i>
-        </div>
-
-        <svg class="probe__links" id="probe-links" preserveAspectRatio="none" aria-hidden="true"></svg>
-
-        <!-- núcleo, sobre o corpo da caneta -->
-        <div class="probe__node probe__node--core" data-node="core"
-             style="--nx:48%;--ny:48%" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.6 20 7v10l-8 4.4L4 17V7z"/><path d="m12 7 4 2.2v4.6L12 16l-4-2.2V9.2z"/>
-          </svg>
-          <span class="pulse"></span>
-          <b>Monobloco</b>
-        </div>
-
-        <!-- satélites, ancorados na tampa, no barril e na ponta -->
-        <div class="probe__node" data-node="0" style="--nx:17%;--ny:20%" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 3 8.5 4.6L12 12.2 3.5 7.6z"/><path d="m3.5 12.2 8.5 4.6 8.5-4.6"/>
-            <path d="m3.5 16.6 8.5 4.6 8.5-4.6"/>
-          </svg>
-          <span class="pulse"></span>
-          <b>Liga Gr5</b>
-        </div>
-
-        <div class="probe__node" data-node="1" style="--nx:80%;--ny:28%" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.8c3.4 4.1 5.6 7 5.6 9.8A5.6 5.6 0 0 1 12 18.2a5.6 5.6 0 0 1-5.6-5.6c0-2.8 2.2-5.7 5.6-9.8z"/>
-            <path d="M9.6 12.9a2.5 2.5 0 0 0 2.4 2.4"/>
-          </svg>
-          <span class="pulse"></span>
-          <b>Tinta pressurizada</b>
-        </div>
-
-        <div class="probe__node" data-node="2" style="--nx:79%;--ny:82%" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2.5 15.5c2.2-3 4.4-3 6.6 0s4.4 3 6.6 0 4.4-3 5.8-1.2"/>
-            <path d="M2.5 9.6c2.2-3 4.4-3 6.6 0s4.4 3 6.6 0 4.4-3 5.8-1.2"/>
-          </svg>
-          <span class="pulse"></span>
-          <b>Grip adaptativo</b>
-        </div>
-
-        <figcaption class="probe__meta">
-          <i aria-hidden="true"></i>
-          <span>Bancada de calibração</span>
-          <span>Ti-6Al-4V</span>
-        </figcaption>
-      </figure>
-
-      <!-- ---------- lista numerada ---------- -->
-      <ol class="beams" id="beams">
-
-        <li class="beam" data-item="0">
-          <span class="beam__num" aria-hidden="true">01</span>
-          <div>
-            <h3>Liga aeroespacial Gr5</h3>
-            <p>
-              O mesmo titânio usado na estrutura de aeronaves, usinado com
-              precisão extrema. Um corpo monobloco de apenas
-              <b class="chip">18 g<i aria-hidden="true"></i></b>, leve, rígido e feito para durar.
-            </p>
-          </div>
-        </li>
-
-        <li class="beam" data-item="1">
-          <span class="beam__num" aria-hidden="true">02</span>
-          <div>
-            <h3>Tinta tecnológica pressurizada</h3>
-            <p>
-              Cartucho selado a <b class="chip">0,3 bar<i aria-hidden="true"></i></b> mantém fluxo constante
-              de cabeça para baixo, sob umidade e a <b class="chip">4.000 m<i aria-hidden="true"></i></b> de
-              altitude. Pigmento arquivístico, resistente a UV por décadas.
-            </p>
-          </div>
-        </li>
-
-        <li class="beam" data-item="2">
-          <span class="beam__num" aria-hidden="true">03</span>
-          <div>
-            <h3>Material inteligente</h3>
-            <p>
-              Polímero com memória de forma que lê o calor da sua mão e assume a
-              sua empunhadura em <b class="chip">90 s<i aria-hidden="true"></i></b>. Depois disso, a caneta
-              é sua no sentido literal.
-            </p>
-          </div>
-        </li>
-
-      </ol>
+    <div class="pad" id="assine-pad">
+      <canvas id="assine-canvas" aria-label="Área de assinatura: desenhe com o mouse ou com o dedo"></canvas>
+      <span class="pad__base" aria-hidden="true"></span>
+      <span class="pad__hint" id="assine-hint">Assine aqui</span>
     </div>
 
-    <div class="eng__foot js-eng-fade">
-      <span>Ensaios <b>MIL-STD-810H</b></span>
-      <span>Queda <b>1,8 m</b></span>
-      <span>Faixa térmica <b>-20 °C a 70 °C</b></span>
-      <span>Garantia vitalícia do corpo</span>
+    <div class="assine__hud">
+      <span class="u-mono"><b id="as-n">0</b> amostras</span>
+      <span class="u-mono"><b id="as-mm">0,00</b> mm</span>
+      <span class="u-mono"><b id="as-v">0</b> cm/s</span>
+      <span class="assine__acoes">
+        <button type="button" id="as-limpar" disabled>Limpar</button>
+        <button type="button" id="as-svg" disabled>Baixar .svg</button>
+      </span>
     </div>
+
+    <div class="assine__cta" id="pre-venda">
+      <a class="cta" data-magnetic href="#pre-venda">
+        Reservar a AXIS
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+      <span class="u-mono assine__lote">
+        <i class="dot-live" aria-hidden="true"></i>Lote 01 · 240 unidades
+      </span>
+    </div>
+
+    <p class="assine__contato" id="contato">
+      Dúvidas antes de reservar? <a href="mailto:contato@axis.pen">contato@axis.pen</a>
+    </p>
 
   </div>
 </section>
@@ -1548,6 +1841,11 @@ a{color:inherit;text-decoration:none;}
   /* Sem GSAP (CDN bloqueado) o conteúdo precisa continuar de pé */
   if (!hasGSAP) {
     document.body.classList.add('no-motion');
+    /* A prancheta de assinatura não depende do GSAP: sem ela a quarta dobra
+       viraria uma caixa vazia. O exemplo entra sem animação, porque quem
+       o animava era justamente o ScrollTrigger que não existe aqui.      */
+    var prancheta = assinePad();
+    if (prancheta) prancheta.rodarDemo(false);
     if (loader) loader.style.display = 'none';
     startVideoFallback();
     return;
@@ -1838,7 +2136,7 @@ a{color:inherit;text-decoration:none;}
         detectRetina: true, fpsLimit: 60,
         particles: {
           number: { value: 42, density: { enable: true, area: 1100 } },
-          color: { value: ['#1C1C1C', '#C084FC', '#A8A29E'] },
+          color: { value: ['#1C1C1C', '#60A5FA', '#A8A29E'] },
           opacity: { value: { min: 0.05, max: 0.2 } },
           size: { value: { min: 0.6, max: 2 } },
           move: { enable: true, speed: 0.26, direction: 'none',
@@ -1855,98 +2153,514 @@ a{color:inherit;text-decoration:none;}
   }
 
   /* ======================================================================
-     7.1 · SEGUNDA DOBRA: grafo de nós, reveal e interação cruzada
+     7.2 · SEGUNDA DOBRA · ANATOMIA
+     Uma varredura dirigida pelo scroll abre o corpo da caneta da tampa até a
+     ponta, acendendo a ficha de cada módulo no instante em que passa por ele.
      ====================================================================== */
-  function engineeringFold() {
-    var probe = $('#probe');
-    if (!probe) return;
+  function anatomyFold() {
+    var anat = $('.anat');
+    if (!anat) return;
 
-    var linksSvg = $('#probe-links');
-    var core     = $('.probe__node--core', probe);
-    var sats     = $$('.probe__node', probe).filter(function (n) { return n !== core; });
-    var beams    = $$('.beam');
-    var scan     = $('#probe-scan');
+    var reveal = $('#xray-reveal');
+    var scan   = $('#xray-scan');
+    var pct    = $('#anat-pct');
+    var fichas = $$('.mod');
 
-    /* --- ligações núcleo -> satélite ------------------------------------
-       Calculadas do mesmo modelo que posiciona os nós (as custom properties
-       --nx/--ny), sem ler layout do DOM a cada quadro.                    */
-    var lines = sats.map(function () {
-      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      linksSvg.appendChild(ln);
-      return ln;
+    /* posição normalizada de cada módulo ao longo do corpo, lida do HTML:
+       manter o número junto da ficha evita que os dois saiam de sincronia */
+    var marcas = fichas.map(function (f) { return parseFloat(f.dataset.at) || 0; });
+
+    /* Estado estático: sem scrub, o corte já nasce aberto e todas as fichas
+       acesas. A informação continua toda disponível, só não é encenada.   */
+    function abrirTudo() {
+      if (reveal) reveal.style.clipPath = 'inset(0 0% 0 0)';
+      if (scan) scan.style.opacity = '0';
+      if (pct) pct.textContent = '100';
+      fichas.forEach(function (f) { f.classList.add('is-on'); });
+    }
+
+    if (reduced) { abrirTudo(); return; }
+
+    /* --- a varredura -----------------------------------------------------
+       O progresso vive num objeto e o clip-path é escrito no onUpdate, em vez
+       de tentar animar clip-path direto. Já apanhei neste projeto de tween
+       sobre valor composto (background-size) que não interpolou e travou no
+       estado inicial; com um número simples isso não acontece.            */
+    var varre = { p: 0 };
+
+    gsap.to(varre, {
+      p: 1, ease: 'none',
+      scrollTrigger: {
+        trigger: '.anat', start: 'top top', end: '+=1500',
+        pin: true, pinSpacing: true, scrub: 0.55, anticipatePin: 1,
+        invalidateOnRefresh: true
+      },
+      onUpdate: function () {
+        var p = varre.p;
+        if (reveal) reveal.style.clipPath = 'inset(0 ' + ((1 - p) * 100).toFixed(2) + '% 0 0)';
+        if (scan) {
+          scan.style.left = (p * 100).toFixed(2) + '%';
+          /* a linha só existe enquanto atravessa: some nas duas pontas */
+          scan.style.opacity = (p > 0.004 && p < 0.996) ? '1' : '0';
+        }
+        if (pct) pct.textContent = String(Math.round(p * 100)).padStart(2, '0');
+        for (var i = 0; i < fichas.length; i++) {
+          fichas[i].classList.toggle('is-on', p >= marcas[i]);
+        }
+      }
     });
-    var pct = function (el, p) { return parseFloat(el.style.getPropertyValue(p)) / 100; };
 
-    function layout() {
-      var w = probe.clientWidth, h = probe.clientHeight;
-      if (!w || !h) return;
-      linksSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-      var cx = pct(core, '--nx') * w, cy = pct(core, '--ny') * h;
-      sats.forEach(function (s, i) {
-        var x = pct(s, '--nx') * w, y = pct(s, '--ny') * h;
-        var ln = lines[i];
-        ln.setAttribute('x1', cx.toFixed(1)); ln.setAttribute('y1', cy.toFixed(1));
-        ln.setAttribute('x2', x.toFixed(1));  ln.setAttribute('y2', y.toFixed(1));
-        var len = Math.round(Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)));
-        ln.dataset.len = len;
-        ln.style.strokeDasharray = len;
+    /* --- entrada ----------------------------------------------------------
+       O SplitText mede o título para dividir em caracteres. Rodando antes da
+       Inter carregar ele mede a fonte de fallback e as divisões saem erradas
+       quando a real entra.                                                */
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try {
+          sp = new SplitText('#anat-title', { type: 'lines,chars', linesClass: 'ln' });
+          alvos = sp.chars;
+        } catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = $$('#anat-title .ln');
+
+      var tl3 = gsap.timeline({
+        scrollTrigger: { trigger: '.anat', start: 'top 72%', once: true },
+        defaults: { ease: CFG.ease }
       });
+      tl3.from('.anat__label', { opacity: 0, y: 14, duration: 0.8 }, 0)
+         /* caractere a caractere, girando no eixo X: é o lettering mais
+            detalhado do site, e só funciona com perspective no h2        */
+         .from(alvos, {
+            opacity: 0, yPercent: 55, rotationX: -75, transformOrigin: '50% 100% -20px',
+            duration: 0.9, stagger: sp ? 0.015 : 0.1
+          }, 0.06)
+         .from('#anat-sub', { opacity: 0, y: 16, duration: 0.9 }, 0.32)
+         .from('#anat-readout', { opacity: 0, y: 12, duration: 0.8 }, 0.42)
+         /* a casca do corte entra antes de o miolo ser revelado */
+         .from('.xray__shell', { opacity: 0, y: 22, duration: 1.1 }, 0.2)
+         .from('.mod', { opacity: 0, y: 18, duration: 0.8, stagger: 0.07 }, 0.5);
+    });
+
+    /* --- parallax do halo -------------------------------------------------- */
+    gsap.fromTo('#anat-halo', { y: 40 }, {
+      y: -40, ease: 'none',
+      scrollTrigger: { trigger: '.anat', start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+    });
+  }
+
+  /* ======================================================================
+     7.3 · TERCEIRA DOBRA · O PAINEL
+     Quatro instrumentos ligados dentro de um bento escuro. O laço de
+     animação só roda enquanto a dobra está na tela: painel fora de vista
+     não precisa de quadro nenhum.
+     ====================================================================== */
+  function painelFold() {
+    var sec = $('.painel');
+    if (!sec) return;
+
+    var cvs    = $('#osc-canvas');
+    var trilho = $('#painel-trilho');
+    var pilula = $('#painel-pilula');
+    var barras = $$('.barra', sec);
+
+    /* --- osciloscópio -----------------------------------------------------
+       Buffer rolante de pressão. O desenho é uma área preenchida sob a
+       curva mais um fio por cima: a área dá corpo, o fio dá a leitura.   */
+    var ctx2 = cvs ? cvs.getContext('2d') : null;
+    var N = 190, buf = new Array(N), larg = 0, alt = 0, dpr = 1;
+
+    function amostra(t) {
+      return 0.5 + 0.30 * Math.sin(t * 1.35)
+                 + 0.11 * Math.sin(t * 3.1 + 1.0)
+                 + 0.04 * Math.sin(t * 6.2 + 0.4);
     }
-    layout();
-    window.addEventListener('resize', layout);
+    for (var i = 0; i < N; i++) buf[i] = amostra(i * 0.055);
 
-    /* --- realce cruzado: item da lista <-> nó do grafo ------------------- */
-    function setHot(i, on) {
-      sats.forEach(function (s, k) { s.classList.toggle('is-hot', on && k === i); });
-      lines.forEach(function (l, k) { l.classList.toggle('is-hot', on && k === i); });
-      beams.forEach(function (b, k) { b.classList.toggle('is-hot', on && k === i); });
+    function medir() {
+      if (!cvs) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      larg = cvs.clientWidth; alt = cvs.clientHeight;
+      cvs.width = Math.round(larg * dpr);
+      cvs.height = Math.round(alt * dpr);
+      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    beams.forEach(function (b, i) {
-      b.addEventListener('pointerenter', function () { setHot(i, true); });
-      b.addEventListener('pointerleave', function () { setHot(i, false); });
+
+    function desenhar() {
+      if (!ctx2 || !larg || !alt) return;
+      ctx2.clearRect(0, 0, larg, alt);
+      var passo = larg / (N - 1);
+      var y = function (v) { return alt - (alt * 0.12 + v * alt * 0.72); };
+
+      ctx2.beginPath();
+      ctx2.moveTo(0, y(buf[0]));
+      for (var i = 1; i < N; i++) ctx2.lineTo(i * passo, y(buf[i]));
+
+      /* área: o mesmo caminho fechado até a base */
+      ctx2.save();
+      ctx2.lineTo(larg, alt); ctx2.lineTo(0, alt); ctx2.closePath();
+      var g = ctx2.createLinearGradient(0, 0, 0, alt);
+      g.addColorStop(0, 'rgba(96,165,250,0.30)');
+      g.addColorStop(1, 'rgba(96,165,250,0)');
+      ctx2.fillStyle = g; ctx2.fill();
+      ctx2.restore();
+
+      ctx2.beginPath();
+      ctx2.moveTo(0, y(buf[0]));
+      for (var j = 1; j < N; j++) ctx2.lineTo(j * passo, y(buf[j]));
+      /* Fio em blue-600: sobre papel, 1,6px de blue-400 quase somem.     */
+      ctx2.strokeStyle = '#2563EB'; ctx2.lineWidth = 1.6;
+      ctx2.lineJoin = 'round'; ctx2.stroke();
+
+      /* ponto do agora, na borda direita */
+      var yf = y(buf[N - 1]);
+      ctx2.beginPath(); ctx2.arc(larg, yf, 3.2, 0, Math.PI * 2);
+      ctx2.fillStyle = '#1C1C1C'; ctx2.fill();
+      ctx2.beginPath(); ctx2.arc(larg, yf, 9, 0, Math.PI * 2);
+      ctx2.fillStyle = 'rgba(96,165,250,0.22)'; ctx2.fill();
+    }
+
+    medir();
+    desenhar();
+    window.addEventListener('resize', function () { medir(); desenhar(); });
+
+    /* --- estado estático: sem laço, tudo já legível ---------------------- */
+    if (reduced || isMobile) {
+      barras.forEach(function (b) { b.style.transform = 'scaleY(1)'; });
+      return;
+    }
+
+    /* --- laço vivo -------------------------------------------------------- */
+    var t = N * 0.055, ligado = false, ultimo = 0;
+    function quadro(agora) {
+      if (!ligado) return;
+      var dt = ultimo ? Math.min((agora - ultimo) / 1000, 0.05) : 0.016;
+      ultimo = agora;
+      t += dt * 2.1;
+      buf.shift(); buf.push(amostra(t));
+      desenhar();
+      requestAnimationFrame(quadro);
+    }
+
+    ScrollTrigger.create({
+      trigger: '.painel', start: 'top bottom', end: 'bottom top',
+      onToggle: function (self) {
+        ligado = self.isActive;
+        ultimo = 0;
+        if (ligado) requestAnimationFrame(quadro);
+      }
     });
-    sats.forEach(function (s, i) {
-      s.addEventListener('pointerenter', function () { setHot(i, true); });
-      s.addEventListener('pointerleave', function () { setHot(i, false); });
+
+    /* --- a pílula percorre o trilho --------------------------------------
+       x puro, porque a centragem vertical é do flex do trilho: assim o
+       transform tem um dono só.                                           */
+    if (trilho && pilula) {
+      var tw = gsap.to(pilula, {
+        x: function () { return trilho.clientWidth - pilula.offsetWidth; },
+        duration: 3.4, ease: 'power2.inOut',
+        yoyo: true, repeat: -1, repeatDelay: 0.5
+      });
+      /* invalidate relê o valor por função: sem isso a pílula guardaria a
+         largura do trilho de quando a página abriu.                      */
+      window.addEventListener('resize', function () { tw.invalidate(); });
+    }
+
+    /* --- ligar o painel --------------------------------------------------- */
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try { sp = new SplitText('#painel-title', { type: 'chars' }); alvos = sp.chars; }
+        catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = [$('#painel-title')];
+
+      gsap.timeline({
+        scrollTrigger: { trigger: '.painel', start: 'top 68%', once: true },
+        defaults: { ease: CFG.ease }
+      })
+      .from('.painel__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from(alvos, {
+        opacity: 0, yPercent: 60, rotationX: -70, transformOrigin: '50% 100% -20px',
+        duration: 0.8, stagger: sp ? 0.016 : 0
+      }, 0.06)
+      .from('.painel__shell', { opacity: 0, y: 34, duration: 0.9 }, 0.2)
+      /* as células acendem em sequência, como um painel dando partida */
+      /* clearProps: o .from deixa um transform inline no fim e ele venceria
+         o translateY do :hover, que é o que substituiu a lâmpada.       */
+      .from('.cel', { opacity: 0, y: 22, duration: 0.7, stagger: 0.09,
+                      clearProps: 'transform' }, 0.42)
+      .to(barras, { scaleY: 1, duration: 0.75, stagger: 0.07, ease: 'back.out(1.6)' }, 0.72)
+      .from('.selo', { opacity: 0, scale: 0.7, duration: 0.5 }, 1.12)
+      .from('.pilula', { opacity: 0, scale: 0.8, duration: 0.5 }, 1.0)
+      .from('.cluster__c', { opacity: 0, scale: 0.6, duration: 0.5, stagger: 0.1 }, 1.0);
+    });
+  }
+
+  /* ======================================================================
+     7.4 · QUARTA DOBRA · ASSINE
+
+     A prancheta é conteúdo, não enfeite: fica numa função separada da
+     animação de entrada, para continuar funcionando quando o GSAP não
+     carrega. Movimento reduzido também não a desliga, porque quem move
+     o traço é a pessoa, não a página.
+     ====================================================================== */
+  function assinePad() {
+    var pad = $('#assine-pad'), cvs = $('#assine-canvas');
+    if (!pad || !cvs) return null;
+    var g = cvs.getContext('2d');
+
+    /* Estas constantes moram DENTRO da função de propósito. O caminho sem
+       GSAP chama assinePad() bem antes deste ponto do arquivo, e um var no
+       escopo de fora chegaria içado porém ainda sem valor: a largura viraria
+       NaN e a prancheta gravaria o gesto sem desenhar nada.              */
+    var VMAX_ASSINA = 900;    /* px/s em que o traço chega no mais fino    */
+    var W_MIN = 1.1, W_MAX = 4.4;
+    var PX_POR_MM = 4.6;
+    var PX_POR_CM = 37.8;     /* 1 cm a 96 dpi                             */
+
+    var elN = $('#as-n'), elMm = $('#as-mm'), elV = $('#as-v');
+    var btLimpar = $('#as-limpar'), btSvg = $('#as-svg');
+
+    var W = 0, H = 0, dpr = 1;
+    var tracos = [], atual = null;
+    var demo = [], demoAte = 0, modo = 'demo', demoRaf = 0;
+    var nAmostras = 0, vMax = 0, mmAtual = 0;
+    var desenhando = false, ultimo = null, wSuave = W_MAX;
+
+    /* --- desenho ---------------------------------------------------------
+       Cada segmento vira um quadrilátero entre as duas larguras, mais um
+       círculo na ponta para arredondar a junta. É o que dá largura variável
+       dentro de um traço só, coisa que lineWidth não faz por segmento.   */
+    function segmento(a, b, alpha) {
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / len, ny = dx / len;
+      g.save(); g.globalAlpha = alpha; g.fillStyle = '#1C1C1C';
+      g.beginPath();
+      g.moveTo(a.x + nx * a.w / 2, a.y + ny * a.w / 2);
+      g.lineTo(b.x + nx * b.w / 2, b.y + ny * b.w / 2);
+      g.lineTo(b.x - nx * b.w / 2, b.y - ny * b.w / 2);
+      g.lineTo(a.x - nx * a.w / 2, a.y - ny * a.w / 2);
+      g.closePath(); g.fill();
+      g.beginPath(); g.arc(b.x, b.y, b.w / 2, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    function pintar(pts, alpha) {
+      for (var i = 1; i < pts.length; i++) segmento(pts[i - 1], pts[i], alpha);
+    }
+    function repintar() {
+      if (!W || !H) return;
+      g.clearRect(0, 0, W, H);
+      if (modo === 'demo' && demo.length) pintar(demo.slice(0, demoAte), 0.18);
+      for (var i = 0; i < tracos.length; i++) pintar(tracos[i], 1);
+    }
+
+    /* Assinatura de exemplo, só para mostrar o que a área faz. Sai da tela
+       no instante em que a pessoa encosta.                               */
+    function fazerDemo() {
+      var N = 190, DUR = 2.2;               /* como se levasse 2,2 s        */
+      var x0 = W * 0.20, x1 = W * 0.80, yb = H * 0.60, amp = H * 0.19;
+      var cru = [];
+      for (var i = 0; i <= N; i++) {
+        var t = i / N;
+        /* o seno no x faz a curva voltar sobre si mesma: é o que separa
+           uma assinatura de uma onda                                     */
+        cru.push({
+          x: x0 + (x1 - x0) * t + W * 0.036 * Math.sin(t * Math.PI * 4.2),
+          y: yb - amp * Math.sin(t * Math.PI * 2.35)
+                - amp * 0.42 * Math.sin(t * Math.PI * 5.9 + 1.2)
+                + amp * 0.16 * Math.sin(t * Math.PI * 11 + 0.3)
+        });
+      }
+      /* A espessura sai da velocidade local, pela mesma conta que o traço
+         da pessoa usa: o exemplo demonstra a regra em vez de imitá-la.  */
+      var dt = DUR / N, pts = [], w = W_MAX * 0.7;
+      for (var j = 0; j < cru.length; j++) {
+        var a = cru[Math.max(0, j - 1)], b = cru[Math.min(cru.length - 1, j + 1)];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var vel = Math.sqrt(dx * dx + dy * dy) / (2 * dt);
+        var alvo = W_MAX - (W_MAX - W_MIN) * Math.min(vel / VMAX_ASSINA, 1);
+        w += (alvo - w) * 0.4;
+        pts.push({ x: cru[j].x, y: cru[j].y, w: w });
+      }
+      return pts;
+    }
+
+    function medir() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cvs.clientWidth; H = cvs.clientHeight;
+      if (!W || !H) return;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      demo = fazerDemo();
+      repintar();
+    }
+
+    function hud() {
+      if (elN) elN.textContent = String(nAmostras);
+      if (elMm) elMm.textContent = mmAtual.toFixed(2).replace('.', ',');
+      if (elV) elV.textContent = String(Math.round(vMax / PX_POR_CM));
+    }
+
+    /* --- gesto ------------------------------------------------------------ */
+    function ponto(e) {
+      var r = cvs.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+    }
+
+    cvs.addEventListener('pointerdown', function (e) {
+      if (modo === 'demo') {
+        modo = 'user';
+        if (demoRaf) cancelAnimationFrame(demoRaf);
+        repintar();
+      }
+      pad.classList.add('is-usado', 'is-ativo');
+      try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
+      desenhando = true;
+      var p = ponto(e);
+      wSuave = W_MAX * 0.78;
+      atual = [{ x: p.x, y: p.y, w: wSuave }];
+      tracos.push(atual);
+      ultimo = p; nAmostras++; mmAtual = wSuave / PX_POR_MM;
+      if (btLimpar) btLimpar.disabled = false;
+      if (btSvg) btSvg.disabled = false;
+      hud();
     });
 
-    if (reduced) { layout(); return; }   /* estático: tudo já visível */
-
-    /* --- varredura de scanner ------------------------------------------- */
-    var sweep = gsap.timeline({ paused: true })
-      .fromTo(scan, { xPercent: -120, opacity: 0 },
-                    { xPercent: 60, opacity: 1, duration: 0.5, ease: 'power1.out' })
-      .to(scan, { xPercent: 420, opacity: 0, duration: 1.1, ease: 'power1.in' });
-    probe.addEventListener('pointerenter', function () { sweep.restart(); });
-
-    /* --- reveal de entrada ---------------------------------------------- */
-    var tl = gsap.timeline({
-      scrollTrigger: { trigger: '.eng', start: 'top 74%', once: true },
-      defaults: { ease: CFG.ease }
+    cvs.addEventListener('pointermove', function (e) {
+      if (!desenhando) return;
+      var p = ponto(e);
+      var dx = p.x - ultimo.x, dy = p.y - ultimo.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 1.1) return;                       /* ignora tremor de mão   */
+      var dt = Math.max((p.t - ultimo.t) / 1000, 0.001);
+      var vel = d / dt;
+      if (vel > vMax) vMax = vel;
+      /* mais rápido, mais fino. A suavização evita a espessura piscar de
+         um quadro para o outro.                                          */
+      var alvo = W_MAX - (W_MAX - W_MIN) * Math.min(vel / VMAX_ASSINA, 1);
+      wSuave += (alvo - wSuave) * 0.35;
+      var novo = { x: p.x, y: p.y, w: wSuave };
+      segmento(atual[atual.length - 1], novo, 1);
+      atual.push(novo);
+      ultimo = p; nAmostras++; mmAtual = wSuave / PX_POR_MM;
+      hud();
     });
 
-    tl.from('.eng__label', { opacity: 0, y: 14, duration: 0.8 }, 0)
-      .from('.eng__title .ln', { opacity: 0, yPercent: 24, duration: 1.1, stagger: 0.08 }, 0.05)
-      .from('.eng__sub', { opacity: 0, y: 18, duration: 1 }, 0.3)
-      .from(probe, { opacity: 0, y: 36, scale: 0.965, duration: 1.2 }, 0.18)
-      .from('.probe__rings i', { opacity: 0, scale: 0.55, duration: 1, stagger: 0.1 }, 0.55)
-      /* as linhas se desenham do núcleo para fora */
-      .fromTo(lines,
-        { strokeDashoffset: function (i, t) { return t.dataset.len; } },
-        { strokeDashoffset: 0, duration: 0.9, stagger: 0.12, ease: 'power2.out' }, 0.72)
-      .from([core].concat(sats), { opacity: 0, scale: 0.5, duration: 0.7, stagger: 0.09, ease: 'back.out(2)' }, 0.86)
-      /* clearProps: o hover dos itens usa transform, e sobrar transform
-         inline do tween venceria a regra de :hover por especificidade.   */
-      .from(beams, { opacity: 0, x: 30, duration: 1, stagger: 0.1, clearProps: 'transform' }, 0.5)
-      /* o filete de cada valor se desenha da esquerda para a direita */
-      .from('.beam .chip i', { scaleX: 0, duration: 0.7, stagger: 0.06 }, 0.8)
-      .from('.eng__foot', { opacity: 0, y: 16, duration: 0.9 }, 1.05)
-      .add(function () { sweep.restart(); }, 0.95);
+    function encerrar(e) {
+      if (!desenhando) return;
+      desenhando = false; atual = null;
+      pad.classList.remove('is-ativo');
+      if (e) { try { cvs.releasePointerCapture(e.pointerId); } catch (err) {} }
+    }
+    cvs.addEventListener('pointerup', encerrar);
+    cvs.addEventListener('pointercancel', encerrar);
+    /* Nada de pointerleave: com captura, passar do limite da prancheta não
+       é soltar a caneta. O pointerup na janela é a rede de segurança para
+       quando a pessoa solta fora do documento.                          */
+    window.addEventListener('pointerup', encerrar);
 
-    /* --- parallax da foto dentro do card --------------------------------- */
-    gsap.fromTo('#probe-img', { yPercent: 3 }, {
-      yPercent: -3, ease: 'none',
-      scrollTrigger: { trigger: '.eng', start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+    if (btLimpar) btLimpar.addEventListener('click', function () {
+      tracos = []; nAmostras = 0; vMax = 0; mmAtual = 0;
+      modo = 'demo'; demoAte = demo.length;
+      pad.classList.remove('is-usado');
+      btLimpar.disabled = true;
+      if (btSvg) btSvg.disabled = true;
+      repintar(); hud();
+    });
+
+    /* --- exportar -------------------------------------------------------
+       A terceira dobra promete gesto vira vetor. Aqui isso é literal: o
+       mesmo cálculo de normais do desenho vira um path fechado por traço. */
+    function paraSVG() {
+      var partes = [];
+      for (var k = 0; k < tracos.length; k++) {
+        var p = tracos[k];
+        if (p.length < 2) continue;
+        var cima = [], baixo = [];
+        for (var i = 0; i < p.length; i++) {
+          var a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var nx = -dy / len, ny = dx / len, h = p[i].w / 2;
+          cima.push((p[i].x + nx * h).toFixed(2) + ' ' + (p[i].y + ny * h).toFixed(2));
+          baixo.push((p[i].x - nx * h).toFixed(2) + ' ' + (p[i].y - ny * h).toFixed(2));
+        }
+        baixo.reverse();
+        partes.push('<path d="M' + cima.join(' L') + ' L' + baixo.join(' L') + ' Z"/>');
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W) +
+             '" height="' + Math.round(H) + '" viewBox="0 0 ' + Math.round(W) +
+             ' ' + Math.round(H) + '"><g fill="#1C1C1C">' + partes.join('') +
+             '</g></svg>';
+    }
+
+    if (btSvg) btSvg.addEventListener('click', function () {
+      if (!tracos.length) return;
+      var url = URL.createObjectURL(new Blob([paraSVG()], { type: 'image/svg+xml' }));
+      var a = document.createElement('a');
+      a.href = url; a.download = 'axis-assinatura.svg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    medir();
+    window.addEventListener('resize', medir);
+
+    return {
+      /* a demo se escreve sozinha quando a dobra aparece */
+      rodarDemo: function (animada) {
+        if (modo !== 'demo' || !demo.length) return;
+        if (!animada) { demoAte = demo.length; repintar(); return; }
+        demoAte = 0;
+        (function passo() {
+          demoAte += 3;
+          repintar();
+          if (demoAte < demo.length) demoRaf = requestAnimationFrame(passo);
+        })();
+      }
+    };
+  }
+
+  function assineFold() {
+    var sec = $('.assine');
+    if (!sec) return;
+    var prancheta = assinePad();
+
+    if (reduced || isMobile) {
+      if (prancheta) prancheta.rodarDemo(false);
+      return;
+    }
+
+    ScrollTrigger.create({
+      trigger: '.assine', start: 'top 72%', once: true,
+      onEnter: function () { if (prancheta) prancheta.rodarDemo(true); }
+    });
+
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try { sp = new SplitText('#assine-title', { type: 'chars' }); alvos = sp.chars; }
+        catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = [$('#assine-title')];
+
+      gsap.timeline({
+        scrollTrigger: { trigger: '.assine', start: 'top 72%', once: true },
+        defaults: { ease: CFG.ease }
+      })
+      .from('.assine__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from(alvos, {
+        opacity: 0, yPercent: 60, rotationX: -70, transformOrigin: '50% 100% -20px',
+        duration: 0.8, stagger: sp ? 0.016 : 0
+      }, 0.06)
+      .from('.assine__sub', { opacity: 0, y: 16, duration: 0.8 }, 0.3)
+      .from('.recap li', { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 }, 0.44)
+      .from('.pad', { opacity: 0, y: 26, duration: 0.9 }, 0.56)
+      .from('.assine__hud', { opacity: 0, y: 12, duration: 0.6 }, 0.86)
+      .from('.assine__cta', { opacity: 0, y: 18, duration: 0.7 }, 0.94)
+      .from('.assine__contato', { opacity: 0, duration: 0.6 }, 1.06);
     });
   }
 
@@ -1998,7 +2712,9 @@ a{color:inherit;text-decoration:none;}
           scrollTrigger: { trigger: el, start: 'top 88%' }
         });
       });
-      engineeringFold();
+      anatomyFold();
+      painelFold();
+      assineFold();
       if (!reduced) whenFontsReady(intro);
       return;
     }
@@ -2034,14 +2750,18 @@ a{color:inherit;text-decoration:none;}
         /* o HUD é um readout: precisa dizer o quadro que está na tela */
         if (roFrame) roFrame.textContent = '072';
         if (roPct) roPct.textContent = String(Math.round((71 / (CFG.frameCount - 1)) * 100));
-        engineeringFold();
+      anatomyFold();
+      painelFold();
+      assineFold();
         return;
       }
 
       particles(); magnetic(); cursorGlow();
       whenFontsReady(intro);
       buildScrollScene();
-      engineeringFold();
+      anatomyFold();
+      painelFold();
+      assineFold();
 
       /* o pin muda a altura do documento: o Lenis precisa saber */
       ScrollTrigger.refresh();
