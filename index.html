@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ARTOOLS PEN · Precisão que você sente</title>
+<meta name="description" content="Ponta de 0,3 mm, corpo em titânio Gr5 e sete sensores de pressão. A caneta calibrada para a curva da sua mão." />
+<meta name="theme-color" content="#FFFFFF" />
+
+<!-- ===========================================================================
+     COMPARTILHAMENTO
+
+     Leitores de link (WhatsApp, Slack, X, LinkedIn, iMessage) não resolvem
+     caminho relativo: og:image e og:url precisam de URL absoluta, com
+     protocolo e domínio. Como este projeto não tem etapa de build, o domínio
+     está escrito literalmente, e SEU-DOMINIO.com é o único trecho a trocar.
+     Ele aparece nas quatro linhas abaixo. O comando pronto está no README, e
+     não aqui, porque um sed sobre este arquivo reescreveria o próprio exemplo.
+     =========================================================================== -->
+<link rel="canonical" href="https://SEU-DOMINIO.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ARTOOLS PEN" />
+<meta property="og:title" content="ARTOOLS PEN · Precisão que você sente" />
+<meta property="og:description" content="Ponta de 0,3 mm, corpo em titânio Gr5 e sete sensores de pressão. A caneta calibrada para a curva da sua mão." />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:url" content="https://SEU-DOMINIO.com/" />
+<meta property="og:image" content="https://SEU-DOMINIO.com/assets/media/og-card.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A caneta ARTOOLS PEN flutuando sobre fundo branco, ao lado da frase Precisão que você sente." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ARTOOLS PEN · Precisão que você sente" />
+<meta name="twitter:description" content="Ponta de 0,3 mm, corpo em titânio Gr5 e sete sensores de pressão." />
+<meta name="twitter:image" content="https://SEU-DOMINIO.com/assets/media/og-card.jpg" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2360A5FA'%3E%3Cellipse cx='12' cy='6.4' rx='2.5' ry='5'/%3E%3Cellipse cx='12' cy='17.6' rx='2.5' ry='5'/%3E%3Cellipse cx='6.4' cy='12' rx='5' ry='2.5'/%3E%3Cellipse cx='17.6' cy='12' rx='5' ry='2.5'/%3E%3C/g%3E%3C/svg%3E" />
+
+<!--
+  ============================================================================
+  ARTOOLS PEN · HERO COM SCROLL DIRIGIDO (pin + scrub)
+  ============================================================================
+
+  ESTÉTICA
+  Todos os tokens (cor, tipografia, easing, raio, sombra, duração) saem de
+  assets/design_system7.html (Aura Design System v3) e estão declarados em
+  :root na seção 1. Nenhuma paleta ou tipografia inventada.
+
+  SEQUÊNCIA DE FRAMES
+  A caneta é desenhada quadro a quadro num <canvas>, não por video.currentTime
+  (que engasga no Safari e não é frame accurate). Os 192 frames saem de
+  design/source/pen-writing-master.mp4 (1920x1080, 24 fps, 8 s) com:
+
+      mkdir -p frames
+      ffmpeg -i design/source/pen-writing-master.mp4 \
+             -vf "crop=1920:1004:0:12,fps=24,scale=1440:-2" \
+             -q:v 4 assets/frames/frame_%04d.jpg
+
+  Os dois lados do crop são necessários, não são enquadramento:
+    . as 12 primeiras linhas do vídeo trazem uma tarja de codificação (preto
+      puro nos frames 1 a 24) que vira um risco escuro no topo da mídia;
+    . as últimas ~64 linhas carregam a marca d'água "Veo" no canto direito.
+  Resultado: 192 arquivos de 1440x754 px, 7,6 MB no total.
+  Caminho esperado: assets/frames/frame_0001.jpg ... assets/frames/frame_0192.jpg
+
+  ARCO NARRATIVO DO TAKE (base da coreografia)
+      frames 001..050  caneta flutuando na diagonal, fundo branco infinito
+      frames 051..085  caneta na vertical sob feixes de luz (o hero shot)
+      frames 086..192  a mão escrevendo no caderno
+
+  A LEITURA É NÃO LINEAR: o ato vertical recebe 26% do scroll (contra os ~18%
+  de uma passagem linear). É nele que os callouts apontam para peças reais.
+
+  FALLBACK
+  Em telas pequenas e sob prefers-reduced-motion os frames não são baixados:
+  entra o <video> em autoplay muted loop e o layout vira coluna.
+  ============================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.css" />
+<link rel="preload" as="image" href="assets/frames/frame_0001.jpg" />
+
+<style>
+/* ==========================================================================
+   1 · TOKENS  (extraídos de assets/design_system7.html)
+   ========================================================================== */
+:root{
+  /* --- Cor: base monocromática branco + stone --------------------------- */
+  --paper:#FFFFFF;             /* body background do DS                     */
+  --stone-light:#EAEAE5;       /* swatch "Stone Light" do DS                */
+  --ink:#1C1C1C;              /* swatch "Stone Dark", cor de texto do DS   */
+  --surface:#F5F5F5;           /* .hero-bg-container do DS                  */
+
+  --stone-50:#FAFAF9;  --stone-100:#F5F5F4; --stone-200:#E7E5E4;
+  --stone-300:#D6D3D1; --stone-400:#A8A29E; --stone-500:#78716C;
+  --stone-700:#44403C;
+
+  /* Acentos do DS (lista de componentes dark e o status pulsante do badge) */
+  /* Azul do DS: a lista de componentes dark usa text-blue-400 ao lado do
+     green-400 do badge. É um acento de SUPERFÍCIE ESCURA, e é assim que ele
+     é usado aqui: preenchimento, brilho, ponto, borda.                    */
+  --accent:#60A5FA;                                  /* blue-400           */
+  --accent-soft:rgba(96,165,250,0.16);
+  /* Sobre papel branco o blue-400 fica em 2,5:1 e não passa nem como texto
+     grande. O acento que vira TEXTO em fundo claro usa este tom mais fundo. */
+  --accent-ink:#2563EB;                              /* blue-600           */
+  --live:#4ADE80;
+
+  /* --- Vidro e traço: tokens de .glass-card ----------------------------- */
+  --glass-bg:rgba(255,255,255,0.60);
+  --glass-bg-strong:rgba(255,255,255,0.90);
+  --glass-blur:12px;
+  --hairline:rgba(0,0,0,0.05);
+  --hairline-200:rgba(0,0,0,0.10);
+
+  /* --- Tipografia ------------------------------------------------------- */
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;
+
+  --fw-thin:100; --fw-light:300; --fw-regular:400;
+  --fw-medium:500; --fw-semibold:600; --fw-bold:700; --fw-black:900;
+
+  --track-tighter:-0.05em;   /* tracking-tighter dos displays               */
+  --track-wide:0.025em;
+  --track-widest:0.1em;      /* tracking-widest dos micro rótulos           */
+
+  --fs-micro:10px; --fs-xs:0.75rem; --fs-sm:0.875rem;
+  --fs-base:1rem;  --fs-lg:1.125rem; --fs-xl:1.25rem; --fs-2xl:1.5rem;
+
+  /* --- Espaçamento ------------------------------------------------------ */
+  --shell:1600px;            /* max-w-[1600px] do DS                        */
+  --pad-x:clamp(1.5rem,3.2vw,3.25rem);
+  --nav-y:1.25rem;           /* py-5 do DS                                  */
+  --gap-3:0.75rem; --gap-4:1rem; --gap-6:1.5rem; --gap-8:2rem;
+
+  /* --- Raio ------------------------------------------------------------- */
+  --r-lg:0.5rem; --r-xl:0.75rem; --r-2xl:1rem; --r-full:9999px;
+
+  /* --- Sombra ----------------------------------------------------------- */
+  --shadow-card:0 20px 40px -10px rgba(0,0,0,0.05);   /* .glass-card:hover  */
+
+  /* --- Movimento: a assinatura do DS ------------------------------------ */
+  --ease-signature:cubic-bezier(0.16,1,0.3,1);
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-in-out:cubic-bezier(0.65,0,0.35,1);
+
+  --dur-fast:0.5s;    /* .glass-card       */
+  --dur-glow:0.6s;    /* .btn-glow::after  */
+  --dur-nav:0.8s;     /* .nav-load         */
+  --dur-reveal:1s;    /* .reveal           */
+  --dur-text:1.2s;    /* .text-reveal      */
+  --dur-float:6s;     /* @keyframes float  */
+}
+
+/* ==========================================================================
+   2 · RESET E BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:var(--font-sans);
+  background-color:var(--paper);
+  color:var(--ink);
+  overflow-x:hidden;                 /* do DS */
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+::selection{background:var(--ink);color:var(--paper);}   /* selection do DS */
+
+img,video,canvas{display:block;max-width:100%;}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+a{color:inherit;text-decoration:none;}
+
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:var(--r-lg);}
+
+.u-sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.u-mono{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);
+  color:var(--stone-400);font-weight:var(--fw-medium);
+}
+
+/* ==========================================================================
+   3 · ATMOSFERA (fixa, atrás de tudo)
+   ========================================================================== */
+.atmos{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* Âncora de layout: centraliza e NUNCA é animada. Quem recebe transform do
+   GSAP é o filho. Ver a nota em .aperture-anchor: transform é propriedade
+   única, e deixar CSS e GSAP disputando a mesma é receita de bug.         */
+.atmos__anchor{
+  position:absolute;left:50%;top:50%;
+  transform:translate3d(-50%,-50%,0);
+  display:grid;place-items:center;
+}
+.atmos__glow{
+  width:min(108vh,1120px);aspect-ratio:1;
+  background:radial-gradient(circle at 50% 50%,
+              var(--accent-soft) 0%,
+              rgba(96,165,250,0.05) 38%,
+              rgba(96,165,250,0) 70%);
+  will-change:transform,opacity;
+}
+.atmos__glow--warm{
+  width:min(82vh,860px);
+  background:radial-gradient(circle at 50% 50%,
+              rgba(234,234,229,0.92) 0%,
+              rgba(245,245,245,0.40) 45%,
+              rgba(245,245,245,0) 72%);
+}
+
+#particles{position:absolute;inset:0;opacity:0.5;}
+
+/* Grain: feTurbulence embutido como data URI */
+.atmos__grain{
+  position:absolute;inset:0;opacity:0.033;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.atmos__vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 84% 76% at 50% 46%,
+              rgba(255,255,255,0) 58%, rgba(28,28,28,0.05) 100%);
+}
+
+/* Guia de grade de 12 colunas, herdado do "Grid Guide" do DS.
+   Fica quase invisível: é estrutura, não decoração.                        */
+.atmos__grid{
+  position:absolute;inset:0;
+  max-width:var(--shell);margin-inline:auto;
+  padding-inline:var(--pad-x);
+  display:grid;grid-template-columns:repeat(12,1fr);
+}
+.atmos__grid i{border-left:1px solid rgba(0,0,0,0.022);}
+.atmos__grid i:last-child{border-right:1px solid rgba(0,0,0,0.022);}
+
+.cursor-glow{
+  position:fixed;top:0;left:0;width:440px;height:440px;
+  margin:-220px 0 0 -220px;border-radius:var(--r-full);
+  pointer-events:none;z-index:1;opacity:0;
+  background:radial-gradient(circle at 50% 50%,
+              rgba(96,165,250,0.12) 0%, rgba(96,165,250,0) 68%);
+  will-change:transform,opacity;
+}
+
+/* ==========================================================================
+   4 · NAVBAR  (espelha o header do DS: fixo, hairline, vidro, .nav-load)
+   ========================================================================== */
+.nav{
+  position:fixed;inset:0 0 auto 0;z-index:60;
+  border-bottom:1px solid var(--hairline);
+  background:rgba(255,255,255,0.80);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  opacity:0;transform:translate3d(0,-10px,0);
+  transition:opacity var(--dur-nav) var(--ease-out),
+             transform var(--dur-nav) var(--ease-out);
+}
+.nav.is-loaded{opacity:1;transform:translate3d(0,0,0);}
+.nav__inner{
+  max-width:var(--shell);margin-inline:auto;
+  padding:var(--nav-y) var(--pad-x);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--gap-8);
+}
+
+.brand{display:flex;align-items:center;gap:var(--gap-3);}
+.brand__mark{
+  width:24px;height:24px;color:var(--accent-ink);flex:none;
+  transition:transform var(--dur-fast) var(--ease-signature);
+}
+.brand:hover .brand__mark{transform:rotate(90deg);}
+.brand__name{
+  font-size:var(--fs-lg);font-weight:var(--fw-bold);
+  letter-spacing:var(--track-tighter);
+  white-space:nowrap;      /* o espaço de "ARTOOLS PEN" não é ponto de quebra */
+}
+.brand__name span{font-weight:var(--fw-light);color:var(--stone-400);}
+
+.nav__menu{display:flex;align-items:center;gap:clamp(1.25rem,2.4vw,2.5rem);}
+.nav__link{
+  position:relative;padding-block:0.25rem;
+  font-size:var(--fs-xs);font-weight:var(--fw-medium);
+  letter-spacing:var(--track-wide);color:var(--ink);
+  transition:color var(--dur-fast) var(--ease-signature);
+}
+.nav__link::after{
+  content:'';position:absolute;left:0;bottom:0;width:100%;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:right;
+  transition:transform var(--dur-glow) var(--ease-signature);
+}
+.nav__link:hover{color:var(--stone-500);}
+.nav__link:hover::after{transform:scaleX(1);transform-origin:left;}
+
+.nav__actions{display:flex;align-items:center;gap:var(--gap-3);}
+
+.btn-ghost{
+  display:inline-flex;align-items:center;
+  padding:0.6rem 1.25rem;border-radius:var(--r-full);
+  border:1px solid var(--stone-300);
+  font-size:var(--fs-xs);font-weight:var(--fw-medium);
+  letter-spacing:var(--track-wide);
+  transition:background-color var(--dur-fast) var(--ease-signature),
+             border-color var(--dur-fast) var(--ease-signature);
+  will-change:transform;
+}
+.btn-ghost:hover{background:var(--stone-50);border-color:var(--stone-400);}
+
+.btn-solid{
+  position:relative;overflow:hidden;                 /* .btn-glow do DS */
+  display:inline-flex;align-items:center;gap:0.6rem;
+  padding:0.5rem 1.15rem;border-radius:var(--r-full);
+  background:var(--ink);color:var(--paper);
+  transition:background-color var(--dur-fast) var(--ease-signature);
+  will-change:transform;
+}
+.btn-solid::after{                                   /* .btn-glow::after */
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(255,255,255,0.40) 0%,rgba(255,255,255,0) 70%);
+  transform:scale(0);transition:transform var(--dur-glow) ease-out;
+  pointer-events:none;
+}
+.btn-solid:hover::after{transform:scale(1);}
+.btn-solid svg{width:17px;height:17px;flex:none;}
+.btn-solid__text{display:flex;flex-direction:column;line-height:1.15;text-align:left;}
+.btn-solid__over{
+  font-family:var(--font-mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:var(--track-widest);opacity:0.62;
+}
+.btn-solid__main{
+  font-size:var(--fs-xs);font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-wide);white-space:nowrap;
+}
+.btn-solid__curto{display:none;}
+
+/* ==========================================================================
+   5 · HERO
+   ========================================================================== */
+.hero{
+  position:relative;
+  height:100svh;min-height:660px;
+  overflow:hidden;isolation:isolate;
+}
+.hero__grid{
+  position:relative;z-index:3;
+  height:100%;max-width:var(--shell);margin-inline:auto;
+  padding:calc(var(--nav-y) * 2 + 46px) var(--pad-x) clamp(2.5rem,6vh,4rem);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,0.82fr);
+  align-items:center;
+  column-gap:clamp(0.5rem,1.6vw,1.75rem);
+  pointer-events:none;
+}
+.hero__grid > *{pointer-events:auto;}
+
+/* --------------------------------------------------------------------------
+   5.1 · A ABERTURA (o palco central)
+
+   Diferente de dissolver a mídia no papel, aqui ela é enquadrada de
+   propósito: moldura de traço fino, cantos marcados como visor de câmera e
+   recorte duro. Isso libera o cover cheio (a caneta ocupa a moldura toda) e
+   dispensa a matemática de feather, porque a borda passa a ser desenho.
+   -------------------------------------------------------------------------- */
+/* Âncora de layout: centraliza a abertura e nunca é animada.
+
+   Não é firula de marcação. "transform" é uma propriedade só: se o CSS a usa
+   para centralizar (translate -50%,-50%) e o GSAP a usa para o parallax, os
+   dois disputam o mesmo slot, e o GSAP passa a depender de conseguir
+   recuperar os -50% da matriz computada. Separando em dois elementos, a
+   âncora posiciona e o filho anima: o conflito deixa de existir.          */
+.aperture-anchor{
+  position:absolute;inset:0;z-index:1;    /* full bleed: a mídia é o palco */
+}
+.aperture{
+  position:absolute;inset:0;
+  will-change:transform;
+}
+.aperture__frame{
+  position:absolute;inset:0;
+  overflow:hidden;
+  background:var(--paper);
+}
+.aperture__canvas,
+.aperture__video{
+  width:100%;height:100%;object-fit:cover;
+  /* Mesmo tratamento que o DS dá à mídia (.carousel-slide img): tira a cor e
+     clareia, para o take conversar com o branco da página. O brightness fica
+     em 1.05 e não no 1.1 do DS de propósito: em 1.1 o fundo desfocado do ato
+     final estoura para branco puro e a divisa parede/mesa vira um degrau. */
+  filter:grayscale(100%) contrast(1.06) brightness(1.05);
+}
+.aperture__video{display:none;}     /* só no caminho mobile */
+
+/* Wash derivado de .hero-overlay do DS, que existe lá exatamente por isto:
+   dar leitura ao texto sobre mídia full bleed.
+
+   Aqui ele é HORIZONTAL, e não vertical como no DS, porque a composição é de
+   três colunas: o texto vive nas bordas e a caneta no miolo. Um wash vertical
+   lavaria justamente a caneta.
+
+   As paradas são ancoradas na SHELL (calc a partir de 50%), não em % da
+   viewport. A diferença aparece em tela larga: a mídia é full bleed mas o
+   conteúdo trava em --shell centralizada, então uma parada em "19%" caminha
+   para fora junto com a borda da tela e abandona o subtítulo, enquanto
+   calc(50% - 500px) continua colado na coluna de texto em qualquer largura.
+   Os 500px e 255px saem da medição: a headline ocupa ~510px da shell e a
+   caneta na diagonal (o quadro mais largo do take) começa a ~545px dela.   */
+.aperture__wash{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(to right,
+      rgba(255,255,255,0.94) 0,
+      rgba(255,255,255,0.90) calc(50% - 500px),
+      rgba(255,255,255,0) calc(50% - 255px),
+      rgba(255,255,255,0) calc(50% + 255px),
+      rgba(255,255,255,0.90) calc(50% + 500px),
+      rgba(255,255,255,0.94) 100%),
+    /* faixa de baixo, só para a régua de HUD não disputar com a filmagem */
+    linear-gradient(to bottom,
+      rgba(255,255,255,0) 88%,
+      rgba(255,255,255,0.55) 100%);
+}
+
+/* --- callouts ------------------------------------------------------------
+   A referência usa contorno e texto brancos sobre produto escuro. Aqui a
+   filmagem é clara, então o mesmo desenho vai em ink, e o rótulo ganha um
+   chip de vidro (token .glass-card) para garantir contraste sobre um fundo
+   que muda a cada frame.                                                   */
+.aperture__hud{position:absolute;inset:0;pointer-events:none;z-index:4;}
+.aperture__lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.aperture__lines line{stroke:rgba(28,28,28,0.32);stroke-width:1;vector-effect:non-scaling-stroke;}
+
+.callout{
+  position:absolute;left:var(--bx);top:var(--by);
+  transform:translate3d(-50%,-50%,0);
+  opacity:0;will-change:transform,opacity;
+}
+.callout__box{
+  position:relative;width:82px;height:82px;
+  border:1px solid rgba(28,28,28,0.16);border-radius:2px;
+}
+.callout__box::before,
+.callout__box::after{content:'';position:absolute;width:10px;height:10px;border:1px solid var(--ink);}
+.callout__box::before{top:-1px;left:-1px;border-width:1px 0 0 1px;}
+.callout__box::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;}
+.callout__tick{position:absolute;width:10px;height:10px;border:1px solid var(--ink);}
+.callout__tick--tr{top:-1px;right:-1px;border-width:1px 1px 0 0;}
+.callout__tick--bl{bottom:-1px;left:-1px;border-width:0 0 1px 1px;}
+.callout__dot{
+  position:absolute;top:5px;left:5px;width:5px;height:5px;background:var(--accent);
+  animation:callout-pulse 2.6s var(--ease-in-out) infinite;
+}
+@keyframes callout-pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+
+.callout__label{
+  position:absolute;top:calc(100% + 8px);left:0;
+  display:inline-block;white-space:nowrap;
+  padding:0.3rem 0.5rem;border-radius:3px;
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--hairline);
+  font-family:var(--font-mono);font-size:9px;line-height:1.42;
+  font-weight:var(--fw-semibold);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--ink);
+}
+.callout--flip .callout__label{left:auto;right:0;text-align:right;}
+
+/* --------------------------------------------------------------------------
+   5.2 · Coluna esquerda
+   -------------------------------------------------------------------------- */
+.lede{position:relative;z-index:4;display:flex;flex-direction:column;align-items:flex-start;}
+
+.badge{
+  display:inline-flex;align-items:center;gap:0.6rem;
+  padding:0.34rem 0.85rem 0.34rem 0.4rem;
+  border:1px solid var(--stone-200);border-radius:var(--r-full);
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  margin-bottom:clamp(1.25rem,3.2vh,2.25rem);
+}
+.badge__faces{display:flex;}
+.badge__faces img{
+  width:23px;height:23px;border-radius:var(--r-full);
+  border:1.5px solid var(--paper);object-fit:cover;background:var(--stone-200);
+}
+.badge__faces img+img{margin-left:-8px;}
+.badge__text{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);
+  color:var(--stone-500);font-weight:var(--fw-medium);
+}
+.badge__live{
+  width:6px;height:6px;border-radius:var(--r-full);background:var(--live);flex:none;
+  animation:live-pulse 2s var(--ease-in-out) infinite;
+}
+@keyframes live-pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+.lede__title{
+  margin:0;
+  font-size:clamp(3.2rem,7.4vw,8.6rem);
+  line-height:0.855;
+  font-weight:var(--fw-black);
+  letter-spacing:var(--track-tighter);
+  /* Sem text-transform: quem decide a caixa é o texto escrito no HTML.
+     Com lowercase aqui, trocar a inicial no markup não mudava nada na tela. */
+  text-transform:none;color:var(--ink);
+  /* Encosta e sobrepõe levemente a mídia central, como na referência. O teto
+     de 155% cobre até 2560px: acima de --shell a coluna trava mas a fonte
+     continua subindo, e um teto curto forçaria quebra no meio da palavra.  */
+  width:max-content;max-width:155%;
+}
+/* As linhas são escritas à mão no HTML, nenhuma pode quebrar sozinha. Isso
+   importa porque o SplitText transforma cada linha e caractere em
+   inline-block, e aí o navegador ganha permissão de quebrar no meio da
+   palavra, coisa que texto normal nunca faz.                               */
+.lede__title .ln{display:block;white-space:nowrap;}
+
+/* Nenhum recorte na headline, de propósito.
+
+   A opção mask do SplitText embrulha cada linha num .ln-mask com
+   overflow:clip, e essa caixa é a caixa de LINHA, não a caixa de tinta dos
+   glifos. Com line-height 0.855 ela mede 101px para uma fonte de 118px, e
+   sobra glifo para fora dos quatro lados: o circunflexo de "você" saía
+   decepado no topo, a perna do "q" no rodapé, e as redondas finais (o, ê, e)
+   perdiam uma lasca no lado direito, porque a tinta de letra redonda em peso
+   pesado ultrapassa a largura de avanço.
+
+   Dava para remendar com padding em cada eixo, mas seria remendo: qualquer
+   troca de fonte, peso ou copy reabre o problema. Sem máscara, a classe
+   inteira de bug deixa de existir. O reveal continua com a easing e a
+   duração do design system, subindo com fade em vez de surgir por trás de
+   uma linha de corte.                                                      */
+
+.lede__sub{
+  margin:clamp(1.25rem,2.8vh,2rem) 0 0;
+  max-width:36ch;
+  font-size:clamp(0.95rem,1.05vw,var(--fs-lg));
+  line-height:1.55;font-weight:var(--fw-regular);color:var(--stone-500);
+}
+
+.cta{
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;gap:0.7rem;
+  margin-top:clamp(1.5rem,3.4vh,2.5rem);
+  padding:0.95rem 1.7rem;border-radius:var(--r-full);
+  background:var(--accent);color:var(--ink);
+  font-size:var(--fs-sm);font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-wide);
+  box-shadow:var(--shadow-card);
+  transition:box-shadow var(--dur-fast) var(--ease-signature);
+  will-change:transform;
+}
+.cta::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0) 70%);
+  transform:scale(0);transition:transform var(--dur-glow) ease-out;pointer-events:none;
+}
+.cta:hover::after{transform:scale(1);}
+.cta:hover{box-shadow:0 22px 46px -12px rgba(96,165,250,0.55);}
+.cta svg{width:16px;height:16px;transition:transform var(--dur-fast) var(--ease-signature);}
+.cta:hover svg{transform:translateX(4px);}
+
+/* --------------------------------------------------------------------------
+   5.3 · Coluna direita: specs
+   -------------------------------------------------------------------------- */
+.specs{
+  position:relative;z-index:4;
+  display:flex;flex-direction:column;gap:clamp(1.1rem,2.6vh,1.9rem);
+  justify-self:end;width:100%;max-width:280px;
+}
+.spec{display:flex;align-items:flex-start;gap:var(--gap-4);will-change:transform,opacity;}
+.spec__icon{
+  flex:none;width:42px;height:42px;border-radius:var(--r-xl);
+  background:var(--stone-100);border:1px solid var(--hairline);
+  display:grid;place-items:center;color:var(--ink);
+  transition:background-color var(--dur-fast) var(--ease-signature);
+}
+.spec:hover .spec__icon{background:var(--stone-200);}
+.spec__icon svg{width:19px;height:19px;}
+.spec__num{
+  font-size:clamp(1.6rem,2.15vw,2.4rem);
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);
+  line-height:1;color:var(--ink);
+}
+.spec__num small{font-size:0.46em;font-weight:var(--fw-medium);margin-left:0.15em;letter-spacing:0;}
+.spec__label{margin-top:0.4rem;max-width:17ch;font-size:var(--fs-xs);line-height:1.35;color:var(--stone-500);}
+
+/* --------------------------------------------------------------------------
+   5.4 · HUD técnico
+   Aqui o readout é horizontal, ancorado na base, com régua de frames.
+   -------------------------------------------------------------------------- */
+.hud{position:absolute;inset:0;z-index:5;pointer-events:none;}
+
+.hud__vrail{
+  position:absolute;top:0;bottom:0;width:var(--pad-x);
+  display:grid;place-items:center;
+}
+.hud__vrail--l{left:0;}
+.hud__vrail--r{right:0;}
+.hud__vtext{
+  writing-mode:vertical-rl;
+  font-family:var(--font-mono);font-size:9px;
+  text-transform:uppercase;letter-spacing:0.22em;color:var(--stone-400);
+}
+.hud__vrail--l .hud__vtext{transform:rotate(180deg);}
+
+/* Cruzetas de canto */
+.hud__cross{position:absolute;width:9px;height:9px;opacity:0.5;}
+.hud__cross::before,.hud__cross::after{content:'';position:absolute;background:var(--stone-400);}
+.hud__cross::before{left:50%;top:0;width:1px;height:100%;transform:translateX(-50%);}
+.hud__cross::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%);}
+.hud__cross--tl{top:calc(var(--nav-y) * 2 + 62px);left:calc(var(--pad-x) - 4px);}
+.hud__cross--tr{top:calc(var(--nav-y) * 2 + 62px);right:calc(var(--pad-x) - 4px);}
+.hud__cross--bl{bottom:clamp(5.5rem,11vh,7rem);left:calc(var(--pad-x) - 4px);}
+.hud__cross--br{bottom:clamp(5.5rem,11vh,7rem);right:calc(var(--pad-x) - 4px);}
+
+/* Régua de progresso na base */
+.hud__scrub{
+  position:absolute;left:0;right:0;bottom:clamp(1.5rem,3.4vh,2.4rem);
+  max-width:var(--shell);margin-inline:auto;padding-inline:var(--pad-x);
+}
+.hud__scrub-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:0.55rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.hud__scrub-head b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.hud__track{position:relative;height:16px;}
+.hud__track svg{width:100%;height:100%;overflow:visible;}
+.hud__track line{stroke:var(--stone-300);stroke-width:1;}
+.hud__fill{
+  position:absolute;left:0;top:0;height:1px;width:0%;
+  background:var(--ink);transform-origin:left;
+}
+.hud__knob{
+  position:absolute;top:-3px;left:0;width:1px;height:7px;background:var(--accent);
+  will-change:transform;
+}
+
+.hud__scrollhint{
+  position:absolute;left:50%;bottom:clamp(4.2rem,9vh,5.8rem);
+  transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.55rem;
+}
+.hud__scrollhint span{
+  font-family:var(--font-mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.hud__scrollhint i{display:block;width:1px;height:34px;background:var(--stone-200);position:relative;overflow:hidden;}
+.hud__scrollhint i::after{
+  content:'';position:absolute;inset:0;background:var(--ink);
+  animation:scroll-hint 2.1s var(--ease-in-out) infinite;
+}
+@keyframes scroll-hint{0%{transform:translateY(-100%);}55%,100%{transform:translateY(100%);}}
+
+/* --------------------------------------------------------------------------
+   5.5 · Preloader
+   -------------------------------------------------------------------------- */
+.loader{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:var(--pad-x);background:var(--paper);
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.loader__bar{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);bottom:calc(var(--pad-x) + 2.4rem);
+  height:1px;background:var(--stone-200);
+}
+.loader__bar i{display:block;height:100%;width:0%;background:var(--ink);}
+.loader__pct{
+  font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:var(--ink);
+  letter-spacing:var(--track-tighter);font-variant-numeric:tabular-nums;
+}
+
+.js-fade{opacity:0;will-change:transform,opacity;}
+.no-motion .js-fade{opacity:1;transform:none;}
+
+/* ==========================================================================
+   6.3 · SEGUNDA DOBRA · ANATOMIA
+   Vista de raio X: o corpo da caneta é desenhado em corte e uma varredura
+   dirigida pelo scroll revela os módulos internos da esquerda para a direita,
+   ligando cada um à sua ficha técnica.
+   ========================================================================== */
+.anat{
+  position:relative;z-index:2;
+  border-top:1px solid var(--stone-200);
+  background:var(--paper);
+  min-height:100svh;
+  display:flex;align-items:center;
+  padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(1.5rem,4vh,4rem);
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
+}
+/* malha de prancha técnica, mais fechada que a da dobra de engenharia */
+.anat::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(to right,rgba(0,0,0,0.025) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(0,0,0,0.025) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 76% 58% at 50% 52%,#000 0%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 76% 58% at 50% 52%,#000 0%,transparent 80%);
+}
+.anat__atmos{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.anat__halo{
+  --w:min(70vh,700px);
+  position:absolute;left:50%;top:50%;
+  width:var(--w);height:var(--w);
+  margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) / -2);
+  background:radial-gradient(circle at 50% 50%,
+    rgba(234,234,229,0.92) 0%,rgba(245,245,245,0.38) 46%,rgba(245,245,245,0) 72%);
+  will-change:transform;
+}
+.anat__grain{
+  position:absolute;inset:0;opacity:0.026;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.anat__inner{position:relative;z-index:1;width:100%;max-width:var(--shell);margin-inline:auto;}
+
+/* --- cabeçalho ----------------------------------------------------------- */
+.anat__head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:var(--gap-8);flex-wrap:wrap;
+  margin-bottom:clamp(1.25rem,3vh,2.2rem);
+}
+.anat__label{display:flex;align-items:center;gap:0.9rem;margin-bottom:clamp(0.5rem,1.2vh,0.9rem);}
+.anat__label::after{content:'';flex:1;max-width:150px;height:1px;background:var(--stone-200);}
+.anat__title{
+  margin:0;
+  font-size:clamp(2rem,4vw,3.8rem);
+  line-height:0.96;font-weight:var(--fw-bold);
+  letter-spacing:var(--track-tighter);color:var(--ink);
+  perspective:900px;              /* o rotationX por caractere precisa disto */
+}
+.anat__title .ln{display:block;}
+.anat__title em{font-style:normal;color:var(--stone-400);font-weight:var(--fw-light);}
+.anat__sub{
+  margin:0;max-width:40ch;
+  font-size:clamp(0.9rem,0.95vw,1.0625rem);
+  line-height:1.55;color:var(--stone-500);
+}
+
+/* --- a vista de raio X ---------------------------------------------------- */
+.xray{
+  position:relative;width:100%;
+  aspect-ratio:1600/210;
+  max-height:clamp(150px,23vh,250px);
+  margin-inline:auto;
+}
+.xray svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+
+/* casca: o contorno externo, sempre visível */
+.xray__shell .linha{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;}
+.xray__shell .massa{fill:var(--stone-100);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;}
+
+/* miolo: revelado pela varredura */
+.xray__reveal{
+  position:absolute;inset:0;
+  clip-path:inset(0 100% 0 0);      /* fechado no início, o scroll abre */
+  will-change:clip-path;
+}
+.xray__core .mod-corpo{fill:var(--paper);stroke:var(--ink);stroke-width:1.2;}
+.xray__core .mod-detalhe{fill:none;stroke:rgba(28,28,28,0.45);stroke-width:1;}
+.xray__core .mod-cheio{fill:rgba(28,28,28,0.14);stroke:none;}
+.xray__core .guia{stroke:rgba(28,28,28,0.3);stroke-width:1;stroke-dasharray:3 3;}
+.xray__core text{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;
+  letter-spacing:0.08em;fill:var(--stone-500);text-transform:uppercase;
+}
+
+/* linha de varredura, no ponto em que o raio X está passando */
+.xray__scan{
+  position:absolute;top:-6%;bottom:-6%;left:0;width:2px;
+  background:linear-gradient(to bottom,
+    rgba(96,165,250,0) 0%,var(--accent) 22%,var(--accent) 78%,rgba(96,165,250,0) 100%);
+  opacity:0;pointer-events:none;
+  box-shadow:0 0 14px 2px rgba(96,165,250,0.4);
+  will-change:transform,opacity;
+}
+
+/* --- fichas dos módulos --------------------------------------------------- */
+.mods{
+  list-style:none;margin:clamp(1.25rem,3vh,2.2rem) 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(0.75rem,1.6vw,1.5rem);
+}
+.mod{
+  padding-top:clamp(0.7rem,1.6vh,1rem);
+  border-top:1px solid var(--stone-200);
+  transition:border-color var(--dur-fast) var(--ease-signature);
+}
+/* a ficha acende quando a varredura passa pelo módulo dela */
+.mod.is-on{border-color:var(--ink);}
+.mod__n{
+  display:inline-block;margin-bottom:0.45rem;
+  font-family:var(--font-mono);font-size:9px;font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-widest);color:var(--stone-400);
+  transition:color var(--dur-fast) var(--ease-signature);
+}
+.mod.is-on .mod__n{color:var(--accent-ink);}
+.mod h3{
+  margin:0 0 0.3rem;
+  font-size:clamp(0.85rem,0.95vw,1.0625rem);
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);
+  color:var(--stone-400);
+  transition:color var(--dur-fast) var(--ease-signature);
+}
+.mod.is-on h3{color:var(--ink);}
+.mod p{
+  margin:0;font-size:var(--fs-xs);line-height:1.5;
+  color:var(--stone-400);
+  transition:color var(--dur-fast) var(--ease-signature);
+}
+.mod.is-on p{color:var(--stone-500);}
+/* o valor de cada módulo, no mesmo tratamento da dobra de engenharia */
+.mod b{
+  font-weight:var(--fw-bold);color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+
+/* leitura de progresso da varredura */
+.anat__readout{
+  display:flex;align-items:center;gap:0.6rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.anat__readout b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.anat__readout i{
+  width:5px;height:5px;border-radius:var(--r-full);background:var(--live);flex:none;
+  animation:live-pulse 2s var(--ease-in-out) infinite;
+}
+
+/* ==========================================================================
+   6.6 · TERCEIRA DOBRA · O PAINEL
+
+   Um painel escuro sobre a página clara, no formato bento: quatro células,
+   cada uma com um instrumento próprio. A ideia é que o painel esteja LIGADO,
+   e não ilustrado: o osciloscópio corre, a pílula percorre o trilho, o ponto
+   de captura pulsa. A caneta não aparece aqui porque a dobra não é sobre a
+   peça, é sobre o que ela está fazendo enquanto você escreve.
+
+   Por que escuro numa página de papel: as duas primeiras dobras são brancas.
+   O DS tem componentes dark (bg-stone-900, border-white/10, texto white/50) e
+   é justamente esse conjunto que está sendo usado aqui, então o contraste
+   marca a virada de assunto sem sair da identidade.
+   ========================================================================== */
+.painel{
+  position:relative;z-index:2;
+  min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(1.5rem,3.4vh,2.6rem);
+  padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  background:var(--surface);
+  border-top:1px solid var(--stone-200);
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
+}
+.painel__head{width:100%;max-width:var(--shell);margin:0 auto;}
+.painel__label{display:block;margin-bottom:clamp(0.4rem,1vh,0.8rem);}
+.painel__title{
+  margin:0;font-size:clamp(2rem,4.4vw,3.9rem);line-height:0.98;
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);color:var(--ink);
+  perspective:900px;
+}
+.painel__title em{font-style:normal;color:var(--stone-400);}
+
+/* --- a caixa escura -------------------------------------------------------- */
+.painel__shell{
+  position:relative;width:100%;max-width:var(--shell);margin:0 auto;
+}
+
+.bento{
+  display:grid;
+  grid-template-columns:1.85fr 1fr;
+  gap:clamp(0.6rem,0.9vw,1rem);
+}
+/* Card claro do DS: bg-white, borda fininha, shadow-sm, e o levantar de
+   .glass-card:hover no lugar do brilho que existia sobre o fundo escuro. */
+.cel{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  padding:clamp(1.25rem,2vw,2.1rem);
+  border-radius:clamp(0.9rem,1.3vw,1.35rem);
+  background:var(--paper);
+  border:1px solid var(--stone-200);
+  box-shadow:0 1px 2px rgba(28,28,28,0.04);
+  transition:box-shadow var(--dur-fast) var(--ease-signature),
+             transform var(--dur-fast) var(--ease-signature);
+}
+.cel:hover{transform:translateY(-5px);box-shadow:var(--shadow-card);}
+.cel__t{
+  margin:0;font-size:clamp(1.05rem,1.5vw,1.5rem);line-height:1.15;
+  font-weight:var(--fw-bold);letter-spacing:var(--track-tighter);color:var(--ink);
+}
+/* stone-500 e não stone-400: neste corpo de texto o 400 fica em 2,3:1     */
+.cel__t em{font-style:normal;color:var(--stone-500);}
+.cel__b{
+  margin:clamp(0.5rem,1.1vh,0.85rem) 0 0;max-width:46ch;
+  font-size:var(--fs-sm);line-height:1.55;color:var(--stone-500);
+}
+.cel__cap{
+  margin:clamp(0.8rem,1.6vh,1.2rem) 0 0;text-align:center;
+  font-size:var(--fs-xs);line-height:1.45;color:var(--stone-500);
+}
+
+/* --- A · captura contínua -------------------------------------------------- */
+.cel--capta{min-height:clamp(280px,34vh,400px);}
+/* Altura fixa e canvas fora do fluxo de propósito: com flex:1 e um canvas
+   de height:100% dentro, a altura medida do canvas volta a alimentar a
+   altura da célula e a caixa cresce a cada quadro.                       */
+.osc{
+  position:relative;height:clamp(118px,19vh,206px);
+  margin-top:auto;padding-top:clamp(0.9rem,2.2vh,1.6rem);
+}
+.osc canvas{position:absolute;inset:0;display:block;width:100%;height:100%;}
+.osc__tag{
+  position:absolute;top:0;right:0;text-transform:none;
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.35rem 0.7rem;border-radius:var(--r-full);
+  background:var(--stone-50);border:1px solid var(--stone-200);
+  color:var(--stone-500);
+}
+/* o mesmo ponto pulsante do badge "System Active" do DS */
+.dot-live{
+  width:6px;height:6px;border-radius:var(--r-full);background:var(--live);
+  animation:live-pulse 2s var(--ease-in-out) infinite;
+}
+
+/* --- B · autonomia --------------------------------------------------------- */
+.cel--auto{align-items:center;justify-content:center;}
+.barras{
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:clamp(0.45rem,0.8vw,0.8rem);
+  height:clamp(110px,17vh,168px);
+}
+.barra{
+  width:clamp(13px,1.15vw,20px);border-radius:var(--r-full);
+  background:var(--stone-200);
+  transform:scaleY(0);transform-origin:50% 100%;
+}
+/* Sombra colorida no lugar do halo: sobre papel um glow vira névoa.      */
+.barra--alta{
+  background:var(--accent);
+  box-shadow:0 6px 18px -6px rgba(96,165,250,0.7);
+}
+.selo{
+  display:inline-block;margin-bottom:clamp(0.7rem,1.6vh,1.1rem);
+  padding:0.34rem 0.8rem;border-radius:var(--r-full);
+  background:var(--accent);color:var(--ink);
+  font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:var(--track-wide);
+  box-shadow:0 6px 16px -6px rgba(96,165,250,0.75);
+}
+
+/* --- C · trilho ------------------------------------------------------------ */
+.cel--fluxo{
+  flex-direction:row;align-items:center;
+  gap:clamp(1.25rem,2.6vw,3rem);
+}
+.cel--fluxo > .fluxo__txt{flex:1 1 52%;}
+/* O trilho é onde a pílula anda. Centragem vertical por flex, e não por
+   translateY: o transform da pílula pertence ao GSAP.                    */
+.trilho{
+  position:relative;flex:1 1 44%;align-self:stretch;
+  display:flex;align-items:center;min-height:clamp(120px,18vh,180px);
+}
+.trilho::before{
+  content:'';position:absolute;left:0;right:0;top:50%;height:1px;
+  background:var(--stone-200);
+}
+.trilho__ponto{
+  position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;
+  border-radius:var(--r-full);background:var(--stone-300);
+}
+.trilho__ponto--a{left:0;}
+.trilho__ponto--b{right:0;background:var(--accent);}
+.trilho__rot{
+  position:absolute;top:calc(50% + 1.05rem);
+  color:var(--stone-400);text-transform:none;
+}
+.trilho__rot--a{left:0;}
+.trilho__rot--b{right:0;color:var(--accent-ink);}
+.pilula{
+  position:relative;z-index:2;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.5rem 0.95rem;border-radius:var(--r-full);
+  background:var(--accent);color:var(--ink);
+  font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:var(--track-wide);
+  box-shadow:0 8px 20px -6px rgba(96,165,250,0.75);
+}
+.pilula i{font-style:normal;opacity:0.65;}
+
+/* --- D · memória ----------------------------------------------------------- */
+.cel--mem{justify-content:center;}
+.cluster{display:flex;align-items:center;margin-bottom:clamp(0.9rem,2vh,1.4rem);}
+.cluster__c{
+  width:clamp(38px,3vw,46px);height:clamp(38px,3vw,46px);
+  border-radius:var(--r-full);display:grid;place-items:center;
+}
+.cluster__c--1{
+  background:var(--stone-100);border:1px solid var(--stone-200);
+  color:var(--stone-500);
+}
+.cluster__c--2{
+  margin-left:-12px;background:var(--accent);color:var(--ink);
+  font-weight:var(--fw-bold);font-size:var(--fs-lg);line-height:1;
+  border:2px solid var(--paper);
+  box-shadow:0 6px 16px -6px rgba(96,165,250,0.75);
+}
+
+/* ==========================================================================
+   6.65 · QUARTA DOBRA · A PROVA
+
+   A dobra que arma o ultimato. As três anteriores dizem o que a caneta é e
+   o que ela faz; esta responde "quem mais escreve com ela", que é a última
+   objeção antes do preço.
+
+   As assinaturas não são fontes nem imagens: são geradas por código, uma
+   curva por semente, e desenhadas como SHAPE PREENCHIDO de largura variável
+   pela mesma regra do produto (mais rápido, mais fino). Por isso nenhuma
+   sai igual à outra, que é literalmente o que o título afirma.
+   ========================================================================== */
+.prova{
+  position:relative;z-index:2;
+  min-height:100svh;display:flex;align-items:center;
+  padding:clamp(5rem,9vh,6.5rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  background:var(--paper);
+  border-top:1px solid var(--stone-200);
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
+}
+/* pauta de caderno: a dobra é um livro de assinaturas */
+.prova::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to bottom,rgba(0,0,0,0.030) 1px,transparent 1px);
+  background-size:100% 44px;
+  mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
+}
+.prova__grain{
+  position:absolute;inset:0;pointer-events:none;opacity:0.03;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.prova__wrap{position:relative;width:100%;max-width:var(--shell);margin:0 auto;text-align:center;}
+.prova__label{display:block;margin-bottom:clamp(0.45rem,1.1vh,0.85rem);}
+.prova__title{
+  margin:0;font-size:clamp(1.9rem,4.4vw,3.6rem);line-height:1.0;
+  font-weight:var(--fw-black);letter-spacing:var(--track-tighter);color:var(--ink);
+  perspective:900px;
+}
+.prova__title em{font-style:normal;color:var(--accent-ink);}
+.prova__sub{
+  margin:clamp(0.7rem,1.8vh,1.15rem) auto 0;max-width:56ch;
+  font-size:var(--fs-base);line-height:1.6;color:var(--stone-500);
+}
+
+/* --- o livro de assinaturas ------------------------------------------------ */
+.livro{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(0.8rem,1.6vw,1.6rem);
+  margin:clamp(1.4rem,3.4vh,2.4rem) 0 0;
+}
+.assina{
+  position:relative;padding:clamp(0.7rem,1.4vw,1.1rem) clamp(0.5rem,1vw,0.9rem) 0;
+  border-top:1px solid var(--stone-200);
+  text-align:left;cursor:default;
+}
+.assina__tela{position:relative;width:100%;height:clamp(76px,8.5vh,116px);}
+.assina__tinta{display:block;width:100%;height:100%;}
+/* ponta correndo no fim do traço enquanto ele nasce */
+.assina__ponta{
+  position:absolute;top:0;left:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;
+  border-radius:var(--r-full);background:var(--accent);
+  box-shadow:0 0 14px 3px rgba(96,165,250,0.65);
+  opacity:0;pointer-events:none;will-change:transform,opacity;
+}
+.assina__nome{
+  display:block;margin-top:0.55rem;
+  font-size:var(--fs-sm);font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-tighter);color:var(--ink);
+}
+.assina__of{
+  display:block;margin-top:0.1rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
+}
+.assina__n{
+  position:absolute;top:clamp(0.7rem,1.4vw,1.1rem);right:clamp(0.5rem,1vw,0.9rem);
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  letter-spacing:var(--track-widest);color:var(--stone-300);
+}
+
+/* --- faixa de confiança ---------------------------------------------------- */
+.selos{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:clamp(0.5rem,1.4vw,1rem);
+  margin:clamp(1.4rem,3.4vh,2.4rem) 0 0;padding:0;list-style:none;
+}
+.selos li{
+  display:inline-flex;align-items:center;gap:0.55rem;
+  padding:0.55rem 1.05rem;border-radius:var(--r-full);
+  border:1px solid var(--stone-200);background:var(--stone-50);
+  font-size:var(--fs-xs);color:var(--stone-500);
+}
+.selos b{color:var(--ink);font-weight:var(--fw-semibold);}
+.selos svg{width:15px;height:15px;flex:none;color:var(--accent-ink);}
+
+/* ==========================================================================
+   6.7 · QUINTA DOBRA · O ULTIMATO
+
+   Fecho cinematográfico: vídeo em tela cheia, título em lettering
+   transparente e um relógio que corre de verdade. Tudo centralizado, porque
+   a dobra existe para uma decisão só.
+
+   O título usa mix-blend-mode:difference com texto branco, que é a
+   "Transparent Lettering / Signature Look" nomeada no DS: sobre área clara
+   ele vira quase preto, sobre a caneta escura ele vira claro. Por isso o
+   véu branco por baixo é obrigatório, e não decorativo: sem ele o título
+   perde a leitura no meio do vídeo.
+   ========================================================================== */
+.fim{
+  position:relative;z-index:2;isolation:isolate;
+  min-height:100svh;display:flex;align-items:center;justify-content:center;
+  padding:clamp(5rem,9vh,6.5rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  background:var(--paper);
+  border-top:1px solid var(--stone-200);
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
+}
+/* Nenhuma camada aqui usa z-index, de propósito: z-index em elemento
+   posicionado abre contexto de empilhamento, e o título deixaria de compor
+   com o vídeo, virando texto branco chapado. A ordem de pintura vem da
+   ordem no DOM: vídeo, véu, grão, vinheta e por último o conteúdo.      */
+.fim__video{
+  position:absolute;inset:0;pointer-events:none;
+  width:100%;height:100%;object-fit:cover;max-width:none;
+  filter:grayscale(100%) contrast(1.1) brightness(1.1);   /* grade do DS   */
+  will-change:transform;
+}
+/* .hero-overlay do DS: deixa a imagem sangrar sem tirar a leitura */
+.fim__veu{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,
+    rgba(255,255,255,0.90) 0%,rgba(255,255,255,0.86) 34%,
+    rgba(255,255,255,0.66) 52%,rgba(255,255,255,0.90) 72%,
+    rgba(255,255,255,0.96) 100%);
+}
+.fim__grain{
+  position:absolute;inset:0;pointer-events:none;opacity:0.03;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.fim__vinheta{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 78% 70% at 50% 50%,
+    rgba(255,255,255,0) 52%,rgba(28,28,28,0.10) 100%);
+}
+.fim__wrap{
+  position:relative;
+  width:100%;max-width:940px;margin:0 auto;text-align:center;
+}
+.fim__label{display:block;margin-bottom:clamp(0.5rem,1.2vh,0.9rem);}
+.fim__title{
+  margin:0;font-size:clamp(2.2rem,6vw,5.2rem);line-height:0.94;
+  font-weight:var(--fw-black);letter-spacing:var(--track-tighter);
+  perspective:900px;
+  /* o lettering assinatura do DS */
+  mix-blend-mode:difference;color:#FFFFFF;
+}
+.fim__title .ln{display:block;white-space:nowrap;}
+.fim__sub{
+  margin:clamp(0.8rem,2vh,1.35rem) auto 0;max-width:54ch;
+  font-size:var(--fs-base);line-height:1.6;color:var(--stone-500);
+}
+
+/* --- relógio do lote -------------------------------------------------------
+   Cada dígito é uma fita 0..9 mais um 0 extra no fim. O extra existe para o
+   giro de 9 para 0 continuar descendo, como num odômetro de verdade, em vez
+   de voltar rodando para trás.                                            */
+.relogio{
+  display:flex;align-items:flex-start;justify-content:center;
+  gap:clamp(0.7rem,2vw,1.6rem);
+  margin:clamp(1.2rem,3.2vh,2.2rem) 0 0;
+}
+.grupo{display:flex;flex-direction:column;align-items:center;gap:0.45rem;}
+.grupo__par{display:flex;gap:2px;}
+.grupo__rot{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-500);
+}
+.dig{
+  position:relative;overflow:hidden;
+  width:clamp(30px,3.4vw,52px);
+  height:clamp(44px,5vw,74px);
+  border-radius:var(--r-lg);
+  background:var(--paper);border:1px solid var(--stone-200);
+  box-shadow:0 1px 2px rgba(28,28,28,0.05);
+}
+.dig__fita{display:block;will-change:transform;}
+.dig__fita i{
+  display:flex;align-items:center;justify-content:center;
+  height:clamp(44px,5vw,74px);
+  font-style:normal;
+  font-size:clamp(1.5rem,2.6vw,2.6rem);line-height:1;
+  font-weight:var(--fw-black);letter-spacing:var(--track-tighter);
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.relogio__sep{
+  align-self:center;margin-top:-0.9rem;
+  font-size:clamp(1.2rem,2vw,2rem);font-weight:var(--fw-black);color:var(--stone-300);
+}
+
+/* --- lote ------------------------------------------------------------------ */
+.lote{margin:clamp(1.1rem,2.8vh,1.8rem) auto 0;max-width:440px;}
+.lote__topo{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin-bottom:0.5rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-500);
+}
+.lote__topo b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.lote__barra{
+  height:4px;border-radius:var(--r-full);overflow:hidden;
+  background:var(--stone-200);
+}
+.lote__barra i{
+  display:block;height:100%;width:100%;border-radius:inherit;
+  background:var(--accent);
+  transform:scaleX(0);transform-origin:left;will-change:transform;
+}
+
+/* --- chamada --------------------------------------------------------------- */
+.fim__cta{
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(0.6rem,1.6vh,1rem);
+  margin-top:clamp(1.2rem,3vh,2rem);
+}
+.fim__cta .cta{margin-top:0;font-size:var(--fs-base);padding:1.05rem 2rem;}
+.fim__micro{
+  display:inline-flex;align-items:center;gap:0.55rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-500);
+}
+.fim__contato{
+  margin:clamp(0.9rem,2.2vh,1.4rem) 0 0;
+  font-size:var(--fs-xs);color:var(--stone-500);
+}
+.fim__contato a{color:var(--stone-500);border-bottom:1px solid var(--stone-300);}
+.fim__contato a:hover{color:var(--ink);border-color:var(--ink);}
+
+/* ==========================================================================
+   7 · RESPONSIVO
+   ========================================================================== */
+@media (max-width:1180px){
+  .specs{max-width:224px;}
+  .aperture{max-width:46vw;}
+}
+
+@media (max-width:900px){
+  .nav__menu{display:none;}
+  .btn-solid__over{display:none;}
+  .btn-solid__longo{display:none;}
+  .btn-solid__curto{display:inline;}
+  /* o "Contato" some aqui: ele reaparece por extenso no fim da página, e
+     sem isso a marca e o botão não cabem lado a lado em 390px           */
+  .btn-ghost{display:none;}
+  .atmos__grid{display:none;}
+
+  /* A abertura é irmã de .hero__grid, não filha: sem transformar a hero em
+     flex e dissolver a grade com display:contents, "order" não teria sobre o
+     que agir e o vídeo cairia antes da headline.                           */
+  .hero{
+    height:auto;min-height:0;overflow:visible;
+    display:flex;flex-direction:column;
+    gap:clamp(2rem,6vh,3rem);
+    padding:calc(var(--nav-y) * 2 + 70px) var(--pad-x) clamp(3rem,8vh,5rem);
+  }
+  .hero__grid{display:contents;}
+  .hero__spacer{display:none;}
+
+  .lede{order:1;}
+  /* No mobile a mídia deixa de ser fundo e volta a ser um bloco no fluxo,
+     entre a headline e as specs: texto por cima de vídeo em tela estreita
+     não tem onde respirar.                                                */
+  .aperture-anchor{
+    order:2;position:relative;inset:auto;
+    display:block;width:100%;
+  }
+  .aperture{
+    position:relative;inset:auto;
+    width:100%;max-width:100%;height:auto;
+    /* 4/3 sobre fonte 1,91:1 deixa visível 70% da largura (x de 0,15 a
+       0,85): a caneta na diagonal cabe inteira e o produto ganha presença. */
+    aspect-ratio:4/3;
+  }
+  .aperture__frame{
+    border:1px solid var(--hairline-200);
+    border-radius:var(--r-2xl);
+  }
+  /* o wash protege colunas de texto que aqui não existem */
+  .aperture__wash{display:none;}
+  .specs{
+    order:3;justify-self:stretch;max-width:100%;
+    flex-direction:row;flex-wrap:wrap;gap:var(--gap-6);
+  }
+  .spec{flex:1 1 150px;}
+
+  .lede__title{width:auto;max-width:100%;font-size:clamp(3rem,13vw,5rem);}
+  .lede__sub{max-width:46ch;}
+
+  .hud__vrail,.hud__scrub,.hud__scrollhint,.hud__cross,.aperture__hud{display:none;}
+  .atmos__glow{width:min(68vw,420px);}
+  .atmos__glow--warm{width:min(56vw,340px);}
+  .atmos__grain{opacity:0.025;}
+
+  /* --- dobra de anatomia: deixa de ser "uma tela" e passa a rolar ---
+     O corte tem quase 8:1 de proporção e nessa largura viraria um fio numa
+     tela de telefone, então ganha altura relativa. As fichas viram duas
+     colunas, e o cabeçalho deixa de ser lado a lado.                      */
+  .anat{min-height:0;display:block;padding-top:clamp(3.5rem,8vh,5rem);}
+  .anat__head{display:block;}
+  .anat__sub{max-width:100%;margin-top:clamp(0.75rem,2vh,1.1rem);}
+  .anat__title{font-size:clamp(1.8rem,7.6vw,2.6rem);perspective:none;}
+  .xray{max-height:none;aspect-ratio:1600/330;}
+  .mods{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(0.9rem,3vw,1.4rem);}
+  .anat__halo{--w:min(58vw,340px);}
+  .anat__grain{opacity:0.02;}
+  .anat::before{background-size:38px 38px;}
+
+  /* --- terceira dobra em tela estreita ---
+     Duas colunas de bento não cabem num telefone: vira coluna única e o
+     card do fluxo desempilha o trilho de cima do texto. Nada some.       */
+  .painel{min-height:0;display:block;}
+  .painel__head{margin-bottom:clamp(1.25rem,4vh,2rem);}
+  .painel__title{font-size:clamp(1.8rem,7.6vw,2.6rem);perspective:none;}
+  .bento{grid-template-columns:1fr;}
+  .cel--capta{min-height:0;}
+  .osc{min-height:150px;height:150px;}
+  .cel--fluxo{flex-direction:column;align-items:stretch;}
+  .cel--fluxo > .fluxo__txt{flex:0 0 auto;}
+  .trilho{flex:0 0 auto;min-height:96px;align-self:auto;}
+
+  /* --- dobra da prova em tela estreita ---
+     Quatro colunas de assinatura viram duas; abaixo de 520px, uma só.    */
+  .prova{min-height:0;display:block;}
+  .prova__title{font-size:clamp(1.6rem,7.4vw,2.4rem);perspective:none;}
+  .prova__sub{font-size:var(--fs-sm);}
+  .livro{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .assina__tela{height:clamp(70px,17vw,96px);}
+  .selos{gap:0.45rem;}
+  .selos li{padding:0.45rem 0.8rem;}
+
+  /* --- quinta dobra em tela estreita ---
+     O relógio é o que não pode encolher até ficar ilegível: os quatro
+     grupos passam a ocupar duas linhas em vez de quatro colunas.         */
+  .fim{min-height:0;padding-top:clamp(4.5rem,11vh,6rem);}
+  /* dobra curta: o vão claro do véu cairia bem em cima do conteúdo */
+  .fim__veu{background:linear-gradient(to bottom,
+    rgba(255,255,255,0.92) 0%,rgba(255,255,255,0.84) 40%,
+    rgba(255,255,255,0.88) 70%,rgba(255,255,255,0.96) 100%);}
+  .fim__title{font-size:clamp(1.9rem,8.4vw,2.9rem);perspective:none;}
+  .fim__title .ln{white-space:normal;}
+  .fim__sub{font-size:var(--fs-sm);}
+  .relogio{flex-wrap:wrap;gap:0.6rem 1rem;}
+  .relogio__sep{display:none;}
+  .grupo{flex:0 0 calc(50% - 0.5rem);}
+  .fim__cta .cta{width:100%;justify-content:center;}
+}
+
+@media (max-width:520px){
+  .livro{grid-template-columns:minmax(0,1fr);}
+  .badge__text{font-size:9px;}
+  .specs{flex-direction:column;}
+  /* Em coluna o flex-basis passa a valer para a altura: sem zerar, cada spec
+     vira um bloco de 150px e a lista estica a tela toda.                   */
+  .spec{flex:0 0 auto;}
+}
+
+/* ==========================================================================
+   8 · MENOS MOVIMENTO
+   ========================================================================== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .js-fade{opacity:1 !important;transform:none !important;}
+  #particles,.cursor-glow,.hud__scrollhint{display:none;}
+  .callout{opacity:1;}
+
+  /* --- terceira dobra sem laço ---
+     O painel para de correr, mas continua inteiro: barras cheias, pílula
+     no início do trilho e osciloscópio num quadro parado.                */
+  .barra{transform:scaleY(1) !important;}
+
+  /* --- dobra da prova sem escrita animada ---
+     As assinaturas nascem inteiras e a ponta some: elas são o conteúdo,
+     a escrita era só a forma de apresentá-lo.                            */
+  .assina__ponta{display:none;}
+
+  /* --- quinta dobra sem entrada animada ---
+     O relógio segue contando: ele informa, não decora. Sai o rolar do
+     dígito, o giro de entrada e o vídeo, que dá lugar ao papel liso.     */
+  .fim__video{display:none;}
+  .fim__veu{background:var(--paper);}
+  .lote__barra i{transform:scaleX(0.2625) !important;}   /* 63 de 240      */
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===================== ATMOSFERA ===================== -->
+<div class="atmos" aria-hidden="true">
+  <div class="atmos__anchor"><div class="atmos__glow atmos__glow--warm" data-parallax="0.09"></div></div>
+  <div class="atmos__anchor"><div class="atmos__glow" data-parallax="0.20"></div></div>
+  <div id="particles" data-parallax="0.05"></div>
+  <div class="atmos__grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="atmos__vignette"></div>
+  <div class="atmos__grain"></div>
+</div>
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<!-- ===================== NAVBAR ===================== -->
+<header class="nav" id="nav">
+  <div class="nav__inner">
+
+    <a class="brand" href="#hero" aria-label="ARTOOLS PEN, início">
+      <!-- marca: flor de seis pétalas, na cor de acento -->
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="currentColor">
+          <ellipse cx="12" cy="12" rx="2.4" ry="8"/>
+          <ellipse cx="12" cy="12" rx="2.4" ry="8" transform="rotate(60 12 12)"/>
+          <ellipse cx="12" cy="12" rx="2.4" ry="8" transform="rotate(120 12 12)"/>
+        </g>
+        <circle cx="12" cy="12" r="2.1" fill="var(--paper)"/>
+      </svg>
+      <span class="brand__name">ARTOOLS<span> PEN</span></span>
+    </a>
+
+    <nav class="nav__menu" aria-label="Navegação principal">
+      <a class="nav__link" href="#tecnologia">Tecnologia</a>
+      <a class="nav__link" href="#materiais">Materiais</a>
+      <a class="nav__link" href="#specs">Especificações</a>
+      <a class="nav__link" href="#filosofia">Filosofia</a>
+    </nav>
+
+    <div class="nav__actions">
+      <a class="btn-ghost" data-magnetic href="#contato">Contato</a>
+      <a class="btn-solid" data-magnetic href="#pre-venda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2.5h9l4 4v15H6z"/><path d="M15 2.5v4.2h4"/><path d="M9.4 12.5h5.2M9.4 16.4h5.2"/>
+        </svg>
+        <span class="btn-solid__text">
+          <span class="btn-solid__over">Lote 01, série limitada</span>
+          <span class="btn-solid__main">
+            <span class="btn-solid__longo">Reservar a ARTOOLS PEN</span>
+            <span class="btn-solid__curto">Reservar</span>
+          </span>
+        </span>
+      </a>
+    </div>
+
+  </div>
+</header>
+
+<!-- ===================== HERO ===================== -->
+<main>
+<section class="hero" id="hero" aria-labelledby="hero-title">
+
+  <!-- ---------- a abertura: sequência de frames ---------- -->
+  <div class="aperture-anchor">
+  <!-- Sem data-parallax: em full bleed o cover preenche a viewport na medida
+       exata, então qualquer deslocamento vertical descobriria a borda. A
+       profundidade da mídia vem do empurrão de câmera (zoom) no lugar. -->
+  <div class="aperture" id="aperture">
+    <div class="aperture__frame">
+      <canvas class="aperture__canvas" id="pen-sequence"
+              role="img"
+              aria-label="Sequência da caneta ARTOOLS PEN: o corpo flutuando, o detalhe sob a luz e a caneta escrevendo em um caderno."></canvas>
+
+      <!-- Fallback de tela pequena: mesmo take, em loop, sem scrub.
+           Aponta para o encode móvel (960 px, sem áudio, já com o crop dos
+           frames): 244 KB contra os 6 MB do master, sem marca d'água nem a
+           tarja preta do arquivo original. -->
+      <video class="aperture__video" id="pen-video" muted playsinline loop preload="none"
+             aria-hidden="true" tabindex="-1">
+        <source src="assets/media/pen-writing-mobile.mp4" type="video/mp4" />
+      </video>
+
+      <div class="aperture__wash"></div>
+    </div>
+
+    <!-- callouts de feature -->
+    <div class="aperture__hud" id="aperture-hud" aria-hidden="true">
+      <svg class="aperture__lines" id="aperture-lines" preserveAspectRatio="none"></svg>
+
+      <div class="callout" data-callout="0">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Tampa<br>magnética</span>
+      </div>
+      <div class="callout callout--flip" data-callout="1">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Titânio<br>Gr5</span>
+      </div>
+      <div class="callout" data-callout="2">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Sensor<br>de pressão</span>
+      </div>
+      <div class="callout callout--flip" data-callout="3">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Tinta<br>responsiva</span>
+      </div>
+      <div class="callout" data-callout="4">
+        <div class="callout__box"><i class="callout__dot"></i>
+          <i class="callout__tick callout__tick--tr"></i><i class="callout__tick callout__tick--bl"></i></div>
+        <span class="callout__label">Ponta<br>0,3 mm</span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ---------- grade de conteúdo ---------- -->
+  <div class="hero__grid">
+
+    <div class="lede">
+
+      <div class="badge js-fade" id="badge">
+        <span class="badge__faces">
+          <!-- avatares em SVG data URI: sem rede, sem placeholder quebrado -->
+          <img alt="" aria-hidden="true" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23E7E5E4'/%3E%3Ccircle cx='20' cy='15.5' r='6.4' fill='%23A8A29E'/%3E%3Cpath d='M4 40c0-8.8 7.2-13.6 16-13.6S36 31.2 36 40z' fill='%23A8A29E'/%3E%3C/svg%3E" />
+          <img alt="" aria-hidden="true" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23EAEAE5'/%3E%3Ccircle cx='20' cy='15.5' r='6.4' fill='%2378716C'/%3E%3Cpath d='M4 40c0-8.8 7.2-13.6 16-13.6S36 31.2 36 40z' fill='%2378716C'/%3E%3C/svg%3E" />
+          <img alt="" aria-hidden="true" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23D6D3D1'/%3E%3Ccircle cx='20' cy='15.5' r='6.4' fill='%2344403C'/%3E%3Cpath d='M4 40c0-8.8 7.2-13.6 16-13.6S36 31.2 36 40z' fill='%2344403C'/%3E%3C/svg%3E" />
+        </span>
+        <i class="badge__live" aria-hidden="true"></i>
+        <span class="badge__text">10.000+ criadores já escrevem com ela</span>
+      </div>
+
+      <h1 class="lede__title" id="hero-title">
+        <span class="ln">Precisão</span>
+        <span class="ln">que você</span>
+        <span class="ln">sente</span>
+      </h1>
+
+      <p class="lede__sub js-fade" id="lede-sub">
+        Titânio usinado, ponta de 0,3 mm e uma curva de pressão
+        calibrada para a sua mão.
+      </p>
+
+      <a class="cta js-fade" id="cta" data-magnetic href="#tecnologia">
+        Ver a caneta
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 12h15M13 5.5l6.5 6.5L13 18.5"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- coluna do meio: vazia de propósito, a abertura ocupa essa faixa -->
+    <div class="hero__spacer" aria-hidden="true"></div>
+
+    <div class="specs" id="specs">
+
+      <div class="spec js-fade">
+        <span class="spec__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.6"/>
+            <path d="M12 1.6v3.3M12 19.1v3.3M1.6 12h3.3M19.1 12h3.3"/>
+          </svg>
+        </span>
+        <div>
+          <div class="spec__num">0,3<small>mm</small></div>
+          <div class="spec__label">diâmetro da ponta</div>
+        </div>
+      </div>
+
+      <div class="spec js-fade">
+        <span class="spec__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5.6" rx="7.2" ry="2.9"/>
+            <path d="M4.8 5.6v6.1c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9V5.6"/>
+            <path d="M4.8 11.7v6.1c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9v-6.1"/>
+          </svg>
+        </span>
+        <div>
+          <div class="spec__num">40<small>h</small></div>
+          <div class="spec__label">autonomia por carga</div>
+        </div>
+      </div>
+
+      <div class="spec js-fade">
+        <span class="spec__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="4.4" r="2.3"/><circle cx="4.6" cy="17.4" r="2.3"/>
+            <circle cx="19.4" cy="17.4" r="2.3"/>
+            <path d="M10.8 6.4 5.8 15.4M13.2 6.4l5 9M6.9 17.4h10.2"/>
+          </svg>
+        </span>
+        <div>
+          <div class="spec__num">7</div>
+          <div class="spec__label">sensores de pressão</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ---------- HUD ---------- -->
+  <div class="hud" aria-hidden="true">
+
+    <div class="hud__vrail hud__vrail--l"><span class="hud__vtext">ARTOOLS PEN / captura 24 fps</span></div>
+    <div class="hud__vrail hud__vrail--r"><span class="hud__vtext">calibração ativa</span></div>
+
+    <i class="hud__cross hud__cross--tl"></i><i class="hud__cross hud__cross--tr"></i>
+    <i class="hud__cross hud__cross--bl"></i><i class="hud__cross hud__cross--br"></i>
+
+    <div class="hud__scrollhint" id="scroll-hint">
+      <span>role para explorar</span><i></i>
+    </div>
+
+    <div class="hud__scrub">
+      <div class="hud__scrub-head">
+        <span>sequência da caneta</span>
+        <span>frame <b id="ro-frame">001</b> / 192 &nbsp;·&nbsp; <b id="ro-pct">00</b>%</span>
+      </div>
+      <div class="hud__track">
+        <svg viewBox="0 0 1000 16" preserveAspectRatio="none">
+          <line x1="0" y1="0.5" x2="1000" y2="0.5" stroke="#E7E5E4"/>
+          <line x1="0.5" y1="0" x2="0.5" y2="9"/><line x1="125" y1="0" x2="125" y2="5"/>
+          <line x1="250" y1="0" x2="250" y2="9"/><line x1="375" y1="0" x2="375" y2="5"/>
+          <line x1="500" y1="0" x2="500" y2="9"/><line x1="625" y1="0" x2="625" y2="5"/>
+          <line x1="750" y1="0" x2="750" y2="9"/><line x1="875" y1="0" x2="875" y2="5"/>
+          <line x1="999.5" y1="0" x2="999.5" y2="9"/>
+        </svg>
+        <i class="hud__fill" id="hud-fill"></i>
+        <i class="hud__knob" id="hud-knob"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- preloader ---------- -->
+  <div class="loader" id="loader">
+    <span>Carregando sequência</span>
+    <div class="loader__bar"><i id="loader-fill"></i></div>
+    <span class="loader__pct" id="loader-pct">0%</span>
+  </div>
+
+</section>
+
+<!-- ========================================================================
+     SEGUNDA DOBRA · ANATOMIA
+     A dobra 1 mostrou o produto em movimento. Esta abre o corpo: uma
+     varredura de raio X dirigida pelo scroll revela, da tampa até a ponta,
+     o que existe dentro da caneta. A dobra seguinte trata dos materiais.
+     ======================================================================== -->
+<section class="anat" id="tecnologia" aria-labelledby="anat-title">
+
+  <div class="anat__atmos" aria-hidden="true">
+    <div class="anat__halo" id="anat-halo"></div>
+    <div class="anat__grain"></div>
+  </div>
+
+  <div class="anat__inner">
+
+    <header class="anat__head">
+      <div>
+        <span class="u-mono anat__label">02 / Anatomia</span>
+        <h2 class="anat__title" id="anat-title">
+          <span class="ln">O que existe</span>
+          <span class="ln"><em>dentro dela</em></span>
+        </h2>
+      </div>
+      <div>
+        <p class="anat__sub" id="anat-sub">
+          Cinco módulos entre a tampa e a ponta. Role para abrir o corpo e
+          percorrer cada um deles.
+        </p>
+        <p class="anat__readout" id="anat-readout" style="margin:0.9rem 0 0">
+          <i aria-hidden="true"></i>
+          <span>Varredura <b id="anat-pct">00</b>%</span>
+        </p>
+      </div>
+    </header>
+
+    <!-- ---------- vista de raio X ---------- -->
+    <div class="xray" id="xray" role="img"
+         aria-label="Corte técnico da ARTOOLS PEN mostrando, da tampa para a ponta: fecho magnético, rádio e memória, processador e sensores, bateria de estado sólido, e cartucho pressurizado com ponta de 0,3 mm.">
+
+      <!-- a casca externa, sempre visível -->
+      <svg class="xray__shell" viewBox="0 0 1600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <!-- clipe da tampa -->
+        <rect class="massa" x="132" y="48" width="168" height="14" rx="7"/>
+        <rect class="massa" x="286" y="48" width="16" height="30" rx="6"/>
+        <!-- tampa -->
+        <rect class="massa" x="60" y="70" width="380" height="70" rx="35"/>
+        <!-- corpo -->
+        <rect class="linha" x="432" y="77" width="800" height="56" rx="10"/>
+        <!-- Cone de pega, virola e ponta.
+             Na primeira versão o cone tinha 226 unidades e a ponta 88, o que
+             desenhava uma agulha em vez de uma caneta. Encurtados para 168 e
+             52: a proporção passa a bater com a foto do produto.          -->
+        <path class="linha" d="M1232 78 L1400 94 L1400 116 L1232 132 Z"/>
+        <rect class="massa" x="1396" y="93" width="46" height="24" rx="6"/>
+        <path class="massa" d="M1440 100 L1492 104.2 L1492 105.8 L1440 110 Z"/>
+        <!-- eixo de simetria, marca de prancha técnica -->
+        <line x1="40" y1="105" x2="1560" y2="105"
+              stroke="rgba(28,28,28,0.16)" stroke-width="1" stroke-dasharray="14 6 3 6"/>
+      </svg>
+
+      <!-- o miolo, revelado pela varredura -->
+      <div class="xray__reveal" id="xray-reveal">
+        <svg class="xray__core" viewBox="0 0 1600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+
+          <!-- 01 · fecho magnético: dois anéis de ímã -->
+          <rect class="mod-corpo" x="330" y="83" width="20" height="44" rx="5"/>
+          <rect class="mod-corpo" x="358" y="83" width="20" height="44" rx="5"/>
+          <path class="mod-cheio" d="M334 88h12v34h-12z M362 88h12v34h-12z"/>
+          <line class="guia" x1="354" y1="83" x2="354" y2="34"/>
+          <text x="354" y="28" text-anchor="middle">01</text>
+
+          <!-- 02 · rádio e memória: placa com antena serpentina -->
+          <rect class="mod-corpo" x="462" y="86" width="168" height="38" rx="6"/>
+          <path class="mod-detalhe"
+                d="M476 105h12v-9h12v18h12v-18h12v18h12v-9h12"/>
+          <rect class="mod-cheio" x="576" y="94" width="44" height="22" rx="3"/>
+          <line class="guia" x1="546" y1="124" x2="546" y2="176"/>
+          <text x="546" y="190" text-anchor="middle">02</text>
+
+          <!-- 03 · processador e sensores inerciais -->
+          <rect class="mod-corpo" x="662" y="86" width="146" height="38" rx="6"/>
+          <rect class="mod-cheio" x="696" y="95" width="34" height="20" rx="3"/>
+          <path class="mod-detalhe" d="M680 95v20 M746 95v20 M764 95v20"/>
+          <circle class="mod-detalhe" cx="783" cy="105" r="7"/>
+          <line class="guia" x1="735" y1="86" x2="735" y2="34"/>
+          <text x="735" y="28" text-anchor="middle">03</text>
+
+          <!-- 04 · bateria de estado sólido: células empilhadas -->
+          <rect class="mod-corpo" x="842" y="84" width="246" height="42" rx="7"/>
+          <path class="mod-cheio" d="M854 92h50v26h-50z M912 92h50v26h-50z M970 92h50v26h-50z"/>
+          <path class="mod-detalhe" d="M1028 92h48v26h-48z"/>
+          <line class="guia" x1="965" y1="126" x2="965" y2="176"/>
+          <text x="965" y="190" text-anchor="middle">04</text>
+
+          <!-- 05 · cartucho pressurizado, do corpo até a ponta -->
+          <path class="mod-corpo" d="M1112 95 h282 a4 4 0 0 1 0 20 h-282 a4 4 0 0 1 0 -20 z"/>
+          <path class="mod-cheio" d="M1120 100h236v10h-236z"/>
+          <path class="mod-detalhe" d="M1442 104 L1488 105 L1442 106"/>
+          <line class="guia" x1="1255" y1="95" x2="1255" y2="34"/>
+          <text x="1255" y="28" text-anchor="middle">05</text>
+
+        </svg>
+      </div>
+
+      <i class="xray__scan" id="xray-scan" aria-hidden="true"></i>
+    </div>
+
+    <!-- ---------- fichas ---------- -->
+    <ol class="mods" id="mods">
+      <li class="mod" data-at="0.228">
+        <span class="mod__n">01</span>
+        <h3>Fecho magnético</h3>
+        <p>Dois anéis de neodímio <b>N52</b> alinham a tampa em qualquer ângulo. Sem rosca, sem desgaste, <b>8.000</b> ciclos em ensaio.</p>
+      </li>
+      <li class="mod" data-at="0.341">
+        <span class="mod__n">02</span>
+        <h3>Rádio e memória</h3>
+        <p>Bluetooth <b>LE 5.3</b> e <b>4 GB</b> internos guardam cerca de <b>50.000</b> páginas mesmo sem telefone por perto.</p>
+      </li>
+      <li class="mod" data-at="0.459">
+        <span class="mod__n">03</span>
+        <h3>Processador e sensores</h3>
+        <p>Núcleo de <b>32 bits</b> lê sete células de pressão e uma IMU de seis eixos a <b>240 Hz</b>.</p>
+      </li>
+      <li class="mod" data-at="0.603">
+        <span class="mod__n">04</span>
+        <h3>Bateria de estado sólido</h3>
+        <p><b>40 h</b> de escrita contínua, recarga por indução e <b>1.200</b> ciclos até perder 20% da carga.</p>
+      </li>
+      <li class="mod" data-at="0.784">
+        <span class="mod__n">05</span>
+        <h3>Cartucho e ponta</h3>
+        <p>Tinta pressurizada a <b>0,3 bar</b> em ponta de carboneto de tungstênio de <b>0,3 mm</b>. Escreve de cabeça para baixo.</p>
+      </li>
+    </ol>
+
+  </div>
+</section>
+<!-- ========================================================================
+     TERCEIRA DOBRA · O PAINEL
+     Bento escuro com quatro instrumentos ligados. Cada célula mostra um
+     sistema da caneta em operação, em vez de descrever o sistema.
+     ======================================================================== -->
+<section class="painel" id="materiais" aria-labelledby="painel-title">
+
+  <header class="painel__head">
+    <span class="u-mono painel__label">03 / Sistemas</span>
+    <h2 class="painel__title" id="painel-title">Sete sistemas. <em>Um gesto.</em></h2>
+  </header>
+
+  <div class="painel__shell" id="painel-shell">
+    <div class="bento">
+
+      <!-- A · captura contínua -->
+      <article class="cel cel--capta">
+        <h3 class="cel__t">Captura <em>contínua</em></h3>
+        <p class="cel__b">
+          Sete células piezoelétricas leem força, inclinação e velocidade
+          240 vezes por segundo. O traço que sai no papel é o mesmo que
+          entra na memória, sem uma etapa no meio.
+        </p>
+        <div class="osc">
+          <canvas id="osc-canvas"></canvas>
+          <span class="osc__tag u-mono" aria-hidden="true">
+            <i class="dot-live"></i>240 Hz
+          </span>
+        </div>
+      </article>
+
+      <!-- B · autonomia -->
+      <article class="cel cel--auto">
+        <span class="selo" id="painel-selo">12× mais</span>
+        <div class="barras" id="painel-barras" aria-hidden="true">
+          <span class="barra" style="height:38%"></span>
+          <span class="barra" style="height:54%"></span>
+          <span class="barra barra--alta" style="height:100%"></span>
+          <span class="barra" style="height:46%"></span>
+          <span class="barra" style="height:31%"></span>
+        </div>
+        <p class="cel__cap">Horas de escrita por carga, contra a média da categoria.</p>
+      </article>
+
+      <!-- C · do papel ao arquivo -->
+      <article class="cel cel--fluxo">
+        <div class="trilho" id="painel-trilho" aria-hidden="true">
+          <span class="trilho__ponto trilho__ponto--a"></span>
+          <span class="trilho__ponto trilho__ponto--b"></span>
+          <span class="trilho__rot trilho__rot--a u-mono">papel</span>
+          <span class="trilho__rot trilho__rot--b u-mono">arquivo</span>
+          <span class="pilula" id="painel-pilula">Gesto <i>→</i> Vetor</span>
+        </div>
+        <div class="fluxo__txt">
+          <h3 class="cel__t">Do papel ao <em>arquivo</em></h3>
+          <p class="cel__b">
+            Cada traço vira vetor editável antes de você levantar a caneta.
+            Sem digitalizar, sem fotografar, sem redesenhar.
+          </p>
+        </div>
+      </article>
+
+      <!-- D · memória local -->
+      <article class="cel cel--mem">
+        <div class="cluster" aria-hidden="true">
+          <span class="cluster__c cluster__c--1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <rect x="7" y="7" width="10" height="10" rx="2"/>
+              <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>
+            </svg>
+          </span>
+          <span class="cluster__c cluster__c--2">+</span>
+        </div>
+        <h3 class="cel__t">Memória <em>local</em></h3>
+        <p class="cel__b">
+          Mil páginas guardadas no próprio corpo. Sincroniza quando você
+          quiser e continua funcionando quando você não quiser.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+<!-- ========================================================================
+     QUARTA DOBRA · A PROVA
+     Livro de assinaturas. Cada traço é gerado por código a partir de uma
+     semente própria e se desenha com a ponta correndo nele.
+     ======================================================================== -->
+<section class="prova" id="prova" aria-labelledby="prova-title">
+  <div class="prova__grain" aria-hidden="true"></div>
+
+  <div class="prova__wrap">
+    <span class="u-mono prova__label">04 / A prova</span>
+    <h2 class="prova__title" id="prova-title">Dez mil traços. <em>Nenhum igual.</em></h2>
+    <p class="prova__sub">
+      Cada ARTOOLS PEN sai gravada com o nome de quem escreve. Estas são oito das
+      assinaturas registradas no lote 01.
+    </p>
+
+    <div class="livro" id="prova-livro">
+      <figure class="assina" data-seed="13">
+        <span class="assina__n">007</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Helena Braga</span>
+          <span class="assina__of">ilustradora</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="7932">
+        <span class="assina__n">036</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Caio Ferrari</span>
+          <span class="assina__of">arquiteto</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="15851">
+        <span class="assina__n">065</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Marina Sales</span>
+          <span class="assina__of">roteirista</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="23770">
+        <span class="assina__n">094</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Otávio Lins</span>
+          <span class="assina__of">designer de produto</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="31689">
+        <span class="assina__n">123</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Rita Aguiar</span>
+          <span class="assina__of">neurologista</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="39608">
+        <span class="assina__n">152</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Nuno Cardoso</span>
+          <span class="assina__of">compositor</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="47527">
+        <span class="assina__n">181</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Bia Tavares</span>
+          <span class="assina__of">editora</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="55446">
+        <span class="assina__n">210</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Ivo Mendes</span>
+          <span class="assina__of">cartunista</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <ul class="selos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> <b>30 dias</b> para devolver</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> <b>2 anos</b> de garantia</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16L17 5l3 3L9 19H6z"/></svg> Gravação do nome <b>inclusa</b></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg> <b>Frete grátis</b> para todo o Brasil</li>
+    </ul>
+  </div>
+</section>
+<!-- ========================================================================
+     QUINTA DOBRA · O ULTIMATO
+     Fecho. Vídeo em tela cheia, lettering transparente do DS e um relógio
+     que corre de verdade até o fim do lote. Tudo centralizado.
+     ======================================================================== -->
+<section class="fim" id="filosofia" aria-labelledby="fim-title">
+
+  <video class="fim__video" id="fim-video" muted loop playsinline preload="metadata"
+         poster="assets/media/pen-closing-poster.jpg" aria-hidden="true">
+    <source src="assets/media/pen-closing.mp4" type="video/mp4" />
+  </video>
+  <div class="fim__veu" aria-hidden="true"></div>
+  <div class="fim__grain" aria-hidden="true"></div>
+  <div class="fim__vinheta" aria-hidden="true"></div>
+
+  <div class="fim__wrap">
+    <span class="u-mono fim__label">05 / O ultimato</span>
+
+    <h2 class="fim__title" id="fim-title">
+      <span class="ln">Não existe lote 02.</span>
+    </h2>
+
+    <p class="fim__sub">
+      A série 01 são 240 unidades numeradas. Quando a última sair, o molde é
+      retirado e a ARTOOLS PEN não volta a ser feita neste formato.
+    </p>
+
+    <!-- Relógio do lote. As fitas de dígitos são montadas pelo JS. -->
+    <div class="relogio" id="fim-relogio" aria-hidden="true">
+      <div class="grupo"><div class="grupo__par" data-un="dias"></div><span class="grupo__rot">dias</span></div>
+      <span class="relogio__sep">:</span>
+      <div class="grupo"><div class="grupo__par" data-un="horas"></div><span class="grupo__rot">horas</span></div>
+      <span class="relogio__sep">:</span>
+      <div class="grupo"><div class="grupo__par" data-un="min"></div><span class="grupo__rot">min</span></div>
+      <span class="relogio__sep">:</span>
+      <div class="grupo"><div class="grupo__par" data-un="seg"></div><span class="grupo__rot">seg</span></div>
+    </div>
+    <p class="u-mono fim__micro" style="margin-top:0.75rem" id="fim-prazo">
+      Lote 01 encerra em
+    </p>
+
+    <div class="lote">
+      <div class="lote__topo">
+        <span>Unidades restantes</span>
+        <span><b id="lote-n">0</b> de 240</span>
+      </div>
+      <div class="lote__barra"><i id="lote-barra"></i></div>
+    </div>
+
+    <div class="fim__cta" id="pre-venda">
+      <a class="cta" data-magnetic href="#pre-venda">
+        Garantir a minha
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+      <span class="fim__micro">
+        <i class="dot-live" aria-hidden="true"></i>Numeradas de 001 a 240 · gravação inclusa
+      </span>
+    </div>
+
+    <p class="fim__contato" id="contato">
+      Prefere falar antes? <a href="mailto:contato@artools.pen">contato@artools.pen</a>
+    </p>
+  </div>
+</section>
+</main>
+
+<!-- ===================== BIBLIOTECAS (CDN, sem build step) ===================== -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3/tsparticles.slim.bundle.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     0 · CONFIGURAÇÃO
+     ====================================================================== */
+  var CFG = {
+    frameCount: 192,
+    framePath: function (i) { return 'assets/frames/frame_' + String(i + 1).padStart(4, '0') + '.jpg'; },
+    scrollLength: 3900,
+    mobileQuery: '(max-width: 900px)',
+    /* Easing assinatura do DS, traduzida para o GSAP: mesma curva de
+       cubic-bezier(0.16, 1, 0.3, 1).                                      */
+    ease: 'expo.out',
+
+    /* Leitura NÃO linear dos frames. O ato vertical (58 a 86) leva 26% do
+       scroll, quase o dobro do peso de uma passagem linear: é nele que os
+       callouts apontam para peças reais da caneta.                         */
+    acts: [
+      { at: 0.00, dur: 0.16, to: 44  },   // flutuação de entrada
+      { at: 0.16, dur: 0.10, to: 58  },   // gira para a vertical
+      { at: 0.26, dur: 0.26, to: 86  },   // o hero shot, em câmera lenta
+      { at: 0.52, dur: 0.48, to: 191 }    // a mão escrevendo
+    ],
+    /* Empurrão de câmera: o desenho fecha ao longo da sequência. Discreto,
+       porque em full bleed cada ponto de zoom corta topo e base de verdade. */
+    zoomTo: 1.06
+  };
+
+  /* Âncoras em coordenadas normalizadas DA IMAGEM FONTE (0 a 1 sobre os
+     1440x754 do frame), não da tela: assim o ponto continua grudado na
+     caneta em qualquer tamanho de janela. Medidas sobre os frames 58 a 90,
+     onde a caneta fica na vertical por volta de x = 0,51.
+
+     As caixas se distribuem dos dois lados, como na referência. As da
+     esquerda ficam em 30% e 34% da abertura, à direita de onde a headline
+     termina.                                                              */
+  /* Com a mídia em full bleed a caneta na vertical sangra por cima e por
+     baixo: a tampa fica atrás da navbar e a ponta encosta na régua de HUD.
+     Por isso as âncoras do topo e da base não vão no extremo da caneta (y
+     0,055 e 0,95), e sim no clipe (0,175) e no cone (0,885), que caem na
+     faixa realmente visível. As caixas ficam entre 38% e 64% da tela, longe
+     da headline (que termina em ~32%) e das specs (que começam em ~79%). */
+  var CALLOUTS = [
+    { anchor:{x:0.514, y:0.175}, box:{x:62, y:14}, at:0.290 },  // tampa
+    { anchor:{x:0.517, y:0.335}, box:{x:40, y:30}, at:0.325 },  // titânio
+    { anchor:{x:0.513, y:0.525}, box:{x:64, y:46}, at:0.360 },  // pressão
+    { anchor:{x:0.509, y:0.715}, box:{x:38, y:64}, at:0.395 },  // tinta
+    { anchor:{x:0.506, y:0.885}, box:{x:62, y:80}, at:0.430 }   // ponta
+  ];
+  /* Saem antes de 0,52, quando a mão entra e as âncoras deixam de bater. */
+  var CALLOUT_OUT = 0.470;
+
+  /* ======================================================================
+     1 · AMBIENTE
+     ====================================================================== */
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobile = window.matchMedia(CFG.mobileQuery).matches;
+  var hasGSAP = typeof window.gsap !== 'undefined';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var canvas   = $('#pen-sequence');
+  var video    = $('#pen-video');
+  var aperture = $('#aperture');
+  var linesSvg = $('#aperture-lines');
+  var loader   = $('#loader');
+  var roFrame  = $('#ro-frame');
+  var roPct    = $('#ro-pct');
+  var ctx      = canvas.getContext('2d', { alpha: false });
+
+  /* Sem GSAP (CDN bloqueado) o conteúdo precisa continuar de pé */
+  if (!hasGSAP) {
+    document.body.classList.add('no-motion');
+    /* O relógio do lote é conteúdo: conta mesmo sem GSAP, só sem o rolar. */
+    relogioLote();
+    var vFim = document.querySelector('#fim-video');
+    if (vFim) { vFim.setAttribute('autoplay',''); vFim.play().catch(function(){}); }
+    if (loader) loader.style.display = 'none';
+    startVideoFallback();
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+  var hasSplit = typeof window.SplitText !== 'undefined';
+  if (hasSplit) { gsap.registerPlugin(SplitText); }
+
+  /* ======================================================================
+     2 · SMOOTH SCROLL (Lenis no ticker do GSAP)
+     ====================================================================== */
+  var lenis = null;
+  if (!reduced && typeof window.Lenis !== 'undefined') {
+    lenis = new Lenis({ lerp: 0.1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* ======================================================================
+     3 · RENDER DA SEQUÊNCIA
+     ====================================================================== */
+  var frames = new Array(CFG.frameCount);
+  var state = { frame: 0, zoom: 1 };
+  var fit = { dx: 0, dy: 0, w: 0, h: 0 };
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);   // teto de 2, por custo
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* Cover full bleed, multiplicado pelo zoom da câmera. Guarda a
+     transformação para os callouts usarem exatamente a mesma conta.
+
+     O teto de escala não é preciosismo. A fonte é 1,91:1 e a caneta na
+     vertical ocupa a moldura de ponta a ponta (y de 0,055 a 0,95). Num
+     monitor 16:9 (1,78) o cover preenche a largura e ainda mostra a altura
+     inteira, tudo bem. Mas numa ultrawide 21:9 (2,37) o cover passaria a ser
+     ditado pela largura e cortaria topo e base, decepando tampa e ponta. O
+     limite garante que ao menos 94% da altura da fonte continue em quadro;
+     o preço é uma faixa clara nas laterais, que some no branco da página. */
+  function draw(index) {
+    var img = frames[index];
+    if (!img || !img.width) return;
+
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    var cover = Math.max(cw / img.width, ch / img.height);
+    var keepHeight = ch / (0.94 * img.height);
+    var scale = Math.min(cover, keepHeight) * (state.zoom || 1);
+    var w = img.width * scale, h = img.height * scale;
+    var dx = (cw - w) / 2, dy = (ch - h) / 2;
+
+    fit.w = w; fit.h = h; fit.dx = dx; fit.dy = dy;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, dx, dy, w, h);
+  }
+
+  function anchorToStage(a) {
+    return { x: fit.dx + a.x * fit.w, y: fit.dy + a.y * fit.h };
+  }
+
+  /* Pré carrega com contador. O primeiro frame que chegar já é pintado, para
+     a Hero não ficar em branco enquanto o resto baixa.                     */
+  function preload(onProgress) {
+    var done = 0;
+    return Promise.all(
+      Array.from({ length: CFG.frameCount }, function (_, i) {
+        return new Promise(function (res) {
+          var img = new Image();
+          img.decoding = 'async';
+          img.onload = img.onerror = function () {
+            done++;
+            if (onProgress) onProgress(done / CFG.frameCount);
+            res(img);
+          };
+          img.src = CFG.framePath(i);
+          frames[i] = img;
+        });
+      })
+    );
+  }
+
+  /* ======================================================================
+     4 · CALLOUTS
+     Tudo calculado a partir do modelo em JS (sem getBoundingClientRect por
+     frame), então não há leitura de layout dentro do scroll.
+     ====================================================================== */
+  var calloutEls = $$('[data-callout]');
+  var calloutLines = [];
+
+  function buildLines() {
+    if (!linesSvg) return;
+    linesSvg.innerHTML = '';
+    calloutLines = CALLOUTS.map(function () {
+      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      linesSvg.appendChild(ln);
+      return ln;
+    });
+  }
+
+  function placeCallouts() {
+    calloutEls.forEach(function (el, i) {
+      el.style.setProperty('--bx', CALLOUTS[i].box.x + '%');
+      el.style.setProperty('--by', CALLOUTS[i].box.y + '%');
+    });
+  }
+
+  function updateLines() {
+    if (!aperture || !calloutLines.length) return;
+    var sw = aperture.clientWidth, sh = aperture.clientHeight;
+    linesSvg.setAttribute('viewBox', '0 0 ' + sw + ' ' + sh);
+
+    CALLOUTS.forEach(function (c, i) {
+      var ln = calloutLines[i], el = calloutEls[i];
+      if (!ln || !el) return;
+      var p = anchorToStage(c.anchor);
+      var bx = (c.box.x / 100) * sw, by = (c.box.y / 100) * sh;
+      var half = el.querySelector('.callout__box').offsetWidth / 2 || 41;
+      var edge = bx + (p.x > bx ? half : -half);   // sai pela lateral certa
+
+      ln.setAttribute('x1', edge.toFixed(1));
+      ln.setAttribute('y1', by.toFixed(1));
+      ln.setAttribute('x2', p.x.toFixed(1));
+      ln.setAttribute('y2', p.y.toFixed(1));
+      ln.setAttribute('opacity', gsap.getProperty(el, 'opacity'));
+    });
+  }
+
+  /* ======================================================================
+     5 · ENTRADA (lettering + reveals)
+     ====================================================================== */
+  function intro() {
+    var tl = gsap.timeline({ defaults: { ease: CFG.ease } });
+
+    /* O DS revela texto por linha, com máscara e translateY(110%)
+       (.text-reveal-content). O SplitText reproduz isso com mask: 'lines'.
+       Se o plugin não carregar, anima as linhas já presentes no HTML.     */
+    var targets = null, split = null;
+    if (hasSplit) {
+      try {
+        /* Sem "mask": a caixa de recorte do plugin cortava acentos,
+           descendentes e a lasca de tinta das redondas finais. Ver a nota
+           em .lede__title no CSS.                                         */
+        split = new SplitText('#hero-title', { type: 'lines', linesClass: 'ln' });
+        targets = split.lines;
+      } catch (e) { targets = null; }
+    }
+    if (!targets) { targets = $$('#hero-title .ln'); }
+
+    tl.from(targets, {
+        /* Deslocamento curto: sem máscara para esconder o percurso, uma
+           entrada longa passaria por cima das linhas vizinhas.            */
+        yPercent: 26, opacity: 0,
+        duration: 1.2,                  /* --dur-text do DS */
+        stagger: 0.09
+      }, 0)
+      .to('#badge',    { opacity: 1, duration: 1 }, 0.1)
+      .from('#badge',  { y: 18, duration: 1 }, 0.1)
+      .to('#lede-sub', { opacity: 1, duration: 1 }, 0.5)
+      .from('#lede-sub', { y: 22, duration: 1 }, 0.5)
+      .to('#cta',      { opacity: 1, duration: 1 }, 0.64)
+      .from('#cta',    { y: 22, duration: 1 }, 0.64)
+      .to('#specs .spec', { opacity: 1, duration: 1, stagger: 0.09 }, 0.54)
+      .from('#specs .spec', { y: 24, duration: 1, stagger: 0.09 }, 0.54);
+
+    return tl;
+  }
+
+  /* ======================================================================
+     6 · TIMELINE PRINCIPAL: pin + scrub
+     ====================================================================== */
+  function buildScrollScene() {
+    gsap.set(calloutEls, { opacity: 0, scale: 0.9, y: 10 });
+
+    var knob = $('#hud-knob'), fill = $('#hud-fill');
+
+    var tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: '+=' + CFG.scrollLength,
+        pin: true, pinSpacing: true,
+        scrub: 0.5, anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: function (self) {
+          var p = self.progress;
+          var f = Math.round(p * (CFG.frameCount - 1)) + 1;
+          if (roFrame) roFrame.textContent = String(f).padStart(3, '0');
+          if (roPct) roPct.textContent = String(Math.round(p * 100)).padStart(2, '0');
+          if (fill) fill.style.width = (p * 100) + '%';
+          if (knob) knob.style.left = (p * 100) + '%';
+        }
+      }
+    });
+
+    /* --- a sequência, em atos de peso diferente ------------------------- */
+    CFG.acts.forEach(function (a) {
+      tl.to(state, { frame: a.to, ease: 'none', duration: a.dur }, a.at);
+    });
+    /* --- empurrão de câmera ao longo de toda a sequência ---------------- */
+    tl.to(state, { zoom: CFG.zoomTo, ease: 'none', duration: 1 }, 0);
+
+    /* Um único render por atualização da timeline, depois de todos os
+       tweens do tick terem escrito em state.                              */
+    tl.eventCallback('onUpdate', function () {
+      draw(Math.round(state.frame));
+      updateLines();
+    });
+
+    /* --- callouts em stagger -------------------------------------------- */
+    CALLOUTS.forEach(function (c, i) {
+      tl.to(calloutEls[i], { opacity: 1, scale: 1, y: 0, duration: 0.07, ease: CFG.ease }, c.at);
+      tl.to(calloutEls[i], { opacity: 0, scale: 0.96, duration: 0.05, ease: 'power2.in' },
+            CALLOUT_OUT + i * 0.008);
+    });
+
+    /* --- parallax por camadas -------------------------------------------
+       Desloca em "y" (px), nunca em "yPercent". A abertura e os glows já
+       usam translate(-50%,-50%) para centralizar, e o GSAP lê esse -50%
+       como yPercent: animar yPercent partiria de -50 e arrastaria a camada
+       para fora do centro ao longo do scroll.                             */
+    $$('[data-parallax]').forEach(function (el) {
+      tl.to(el, {
+        y: -(parseFloat(el.getAttribute('data-parallax')) || 0) * 175,
+        ease: 'none', duration: 1
+      }, 0);
+    });
+
+    /* --- o glow respira com a cena --------------------------------------- */
+    tl.fromTo('.atmos__glow:not(.atmos__glow--warm)',
+      { scale: 0.88, opacity: 0.55 },
+      { scale: 1.14, opacity: 1, ease: 'none', duration: 1 }, 0);
+
+    /* --- o texto cede espaço no fim -------------------------------------- */
+    tl.to('.lede, .specs', { opacity: 0.22, ease: 'none', duration: 0.22 }, 0.78);
+    tl.to('#scroll-hint',  { opacity: 0, duration: 0.06 }, 0.04);
+
+    return tl;
+  }
+
+  /* ======================================================================
+     7 · MICRO INTERAÇÕES
+     ====================================================================== */
+  function magnetic() {
+    if (reduced || isMobile) return;
+    $$('[data-magnetic]').forEach(function (el) {
+      var xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: CFG.ease });
+      var yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: CFG.ease });
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        xTo((e.clientX - (r.left + r.width / 2)) * 0.32);
+        yTo((e.clientY - (r.top + r.height / 2)) * 0.42);
+      });
+      el.addEventListener('pointerleave', function () { xTo(0); yTo(0); });
+    });
+  }
+
+  function cursorGlow() {
+    if (reduced || isMobile) return;
+    var g = $('.cursor-glow');
+    if (!g) return;
+    var xTo = gsap.quickTo(g, 'x', { duration: 0.85, ease: 'power3.out' });
+    var yTo = gsap.quickTo(g, 'y', { duration: 0.85, ease: 'power3.out' });
+    window.addEventListener('pointermove', function (e) {
+      xTo(e.clientX); yTo(e.clientY);
+      gsap.to(g, { opacity: 1, duration: 0.6, overwrite: 'auto' });
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () {
+      gsap.to(g, { opacity: 0, duration: 0.4 });
+    });
+  }
+
+  function particles() {
+    if (reduced || isMobile || typeof window.tsParticles === 'undefined') return;
+    /* Poeira de tinta: densidade e opacidade baixas, para não competir com
+       a caneta. Cores tiradas do design system.                           */
+    tsParticles.load({
+      id: 'particles',
+      options: {
+        fullScreen: { enable: false },
+        detectRetina: true, fpsLimit: 60,
+        particles: {
+          number: { value: 42, density: { enable: true, area: 1100 } },
+          color: { value: ['#1C1C1C', '#60A5FA', '#A8A29E'] },
+          opacity: { value: { min: 0.05, max: 0.2 } },
+          size: { value: { min: 0.6, max: 2 } },
+          move: { enable: true, speed: 0.26, direction: 'none',
+                  random: true, straight: false, outModes: { default: 'out' } },
+          links: { enable: false }
+        },
+        interactivity: {
+          detectsOn: 'window',
+          events: { onHover: { enable: true, mode: 'parallax' }, resize: { enable: true } },
+          modes: { parallax: { force: 20, smooth: 24 } }
+        }
+      }
+    });
+  }
+
+  /* ======================================================================
+     7.2 · SEGUNDA DOBRA · ANATOMIA
+     Uma varredura dirigida pelo scroll abre o corpo da caneta da tampa até a
+     ponta, acendendo a ficha de cada módulo no instante em que passa por ele.
+     ====================================================================== */
+  function anatomyFold() {
+    var anat = $('.anat');
+    if (!anat) return;
+
+    var reveal = $('#xray-reveal');
+    var scan   = $('#xray-scan');
+    var pct    = $('#anat-pct');
+    var fichas = $$('.mod');
+
+    /* posição normalizada de cada módulo ao longo do corpo, lida do HTML:
+       manter o número junto da ficha evita que os dois saiam de sincronia */
+    var marcas = fichas.map(function (f) { return parseFloat(f.dataset.at) || 0; });
+
+    /* Estado estático: sem scrub, o corte já nasce aberto e todas as fichas
+       acesas. A informação continua toda disponível, só não é encenada.   */
+    function abrirTudo() {
+      if (reveal) reveal.style.clipPath = 'inset(0 0% 0 0)';
+      if (scan) scan.style.opacity = '0';
+      if (pct) pct.textContent = '100';
+      fichas.forEach(function (f) { f.classList.add('is-on'); });
+    }
+
+    if (reduced) { abrirTudo(); return; }
+
+    /* --- a varredura -----------------------------------------------------
+       O progresso vive num objeto e o clip-path é escrito no onUpdate, em vez
+       de tentar animar clip-path direto. Já apanhei neste projeto de tween
+       sobre valor composto (background-size) que não interpolou e travou no
+       estado inicial; com um número simples isso não acontece.            */
+    var varre = { p: 0 };
+
+    gsap.to(varre, {
+      p: 1, ease: 'none',
+      scrollTrigger: {
+        trigger: '.anat', start: 'top top', end: '+=1500',
+        pin: true, pinSpacing: true, scrub: 0.55, anticipatePin: 1,
+        invalidateOnRefresh: true
+      },
+      onUpdate: function () {
+        var p = varre.p;
+        if (reveal) reveal.style.clipPath = 'inset(0 ' + ((1 - p) * 100).toFixed(2) + '% 0 0)';
+        if (scan) {
+          scan.style.left = (p * 100).toFixed(2) + '%';
+          /* a linha só existe enquanto atravessa: some nas duas pontas */
+          scan.style.opacity = (p > 0.004 && p < 0.996) ? '1' : '0';
+        }
+        if (pct) pct.textContent = String(Math.round(p * 100)).padStart(2, '0');
+        for (var i = 0; i < fichas.length; i++) {
+          fichas[i].classList.toggle('is-on', p >= marcas[i]);
+        }
+      }
+    });
+
+    /* --- entrada ----------------------------------------------------------
+       O SplitText mede o título para dividir em caracteres. Rodando antes da
+       Inter carregar ele mede a fonte de fallback e as divisões saem erradas
+       quando a real entra.                                                */
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try {
+          sp = new SplitText('#anat-title', { type: 'lines,chars', linesClass: 'ln' });
+          alvos = sp.chars;
+        } catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = $$('#anat-title .ln');
+
+      var tl3 = gsap.timeline({
+        scrollTrigger: { trigger: '.anat', start: 'top 72%', once: true },
+        defaults: { ease: CFG.ease }
+      });
+      tl3.from('.anat__label', { opacity: 0, y: 14, duration: 0.8 }, 0)
+         /* caractere a caractere, girando no eixo X: é o lettering mais
+            detalhado do site, e só funciona com perspective no h2        */
+         .from(alvos, {
+            opacity: 0, yPercent: 55, rotationX: -75, transformOrigin: '50% 100% -20px',
+            duration: 0.9, stagger: sp ? 0.015 : 0.1
+          }, 0.06)
+         .from('#anat-sub', { opacity: 0, y: 16, duration: 0.9 }, 0.32)
+         .from('#anat-readout', { opacity: 0, y: 12, duration: 0.8 }, 0.42)
+         /* a casca do corte entra antes de o miolo ser revelado */
+         .from('.xray__shell', { opacity: 0, y: 22, duration: 1.1 }, 0.2)
+         .from('.mod', { opacity: 0, y: 18, duration: 0.8, stagger: 0.07 }, 0.5);
+    });
+
+    /* --- parallax do halo -------------------------------------------------- */
+    gsap.fromTo('#anat-halo', { y: 40 }, {
+      y: -40, ease: 'none',
+      scrollTrigger: { trigger: '.anat', start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+    });
+  }
+
+  /* ======================================================================
+     7.3 · TERCEIRA DOBRA · O PAINEL
+     Quatro instrumentos ligados dentro de um bento escuro. O laço de
+     animação só roda enquanto a dobra está na tela: painel fora de vista
+     não precisa de quadro nenhum.
+     ====================================================================== */
+  function painelFold() {
+    var sec = $('.painel');
+    if (!sec) return;
+
+    var cvs    = $('#osc-canvas');
+    var trilho = $('#painel-trilho');
+    var pilula = $('#painel-pilula');
+    var barras = $$('.barra', sec);
+
+    /* --- osciloscópio -----------------------------------------------------
+       Buffer rolante de pressão. O desenho é uma área preenchida sob a
+       curva mais um fio por cima: a área dá corpo, o fio dá a leitura.   */
+    var ctx2 = cvs ? cvs.getContext('2d') : null;
+    var N = 190, buf = new Array(N), larg = 0, alt = 0, dpr = 1;
+
+    function amostra(t) {
+      return 0.5 + 0.30 * Math.sin(t * 1.35)
+                 + 0.11 * Math.sin(t * 3.1 + 1.0)
+                 + 0.04 * Math.sin(t * 6.2 + 0.4);
+    }
+    for (var i = 0; i < N; i++) buf[i] = amostra(i * 0.055);
+
+    function medir() {
+      if (!cvs) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      larg = cvs.clientWidth; alt = cvs.clientHeight;
+      cvs.width = Math.round(larg * dpr);
+      cvs.height = Math.round(alt * dpr);
+      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function desenhar() {
+      if (!ctx2 || !larg || !alt) return;
+      ctx2.clearRect(0, 0, larg, alt);
+      var passo = larg / (N - 1);
+      var y = function (v) { return alt - (alt * 0.12 + v * alt * 0.72); };
+
+      ctx2.beginPath();
+      ctx2.moveTo(0, y(buf[0]));
+      for (var i = 1; i < N; i++) ctx2.lineTo(i * passo, y(buf[i]));
+
+      /* área: o mesmo caminho fechado até a base */
+      ctx2.save();
+      ctx2.lineTo(larg, alt); ctx2.lineTo(0, alt); ctx2.closePath();
+      var g = ctx2.createLinearGradient(0, 0, 0, alt);
+      g.addColorStop(0, 'rgba(96,165,250,0.30)');
+      g.addColorStop(1, 'rgba(96,165,250,0)');
+      ctx2.fillStyle = g; ctx2.fill();
+      ctx2.restore();
+
+      ctx2.beginPath();
+      ctx2.moveTo(0, y(buf[0]));
+      for (var j = 1; j < N; j++) ctx2.lineTo(j * passo, y(buf[j]));
+      /* Fio em blue-600: sobre papel, 1,6px de blue-400 quase somem.     */
+      ctx2.strokeStyle = '#2563EB'; ctx2.lineWidth = 1.6;
+      ctx2.lineJoin = 'round'; ctx2.stroke();
+
+      /* ponto do agora, na borda direita */
+      var yf = y(buf[N - 1]);
+      ctx2.beginPath(); ctx2.arc(larg, yf, 3.2, 0, Math.PI * 2);
+      ctx2.fillStyle = '#1C1C1C'; ctx2.fill();
+      ctx2.beginPath(); ctx2.arc(larg, yf, 9, 0, Math.PI * 2);
+      ctx2.fillStyle = 'rgba(96,165,250,0.22)'; ctx2.fill();
+    }
+
+    medir();
+    desenhar();
+    window.addEventListener('resize', function () { medir(); desenhar(); });
+
+    /* --- estado estático: sem laço, tudo já legível ---------------------- */
+    if (reduced || isMobile) {
+      barras.forEach(function (b) { b.style.transform = 'scaleY(1)'; });
+      return;
+    }
+
+    /* --- laço vivo -------------------------------------------------------- */
+    var t = N * 0.055, ligado = false, ultimo = 0;
+    function quadro(agora) {
+      if (!ligado) return;
+      var dt = ultimo ? Math.min((agora - ultimo) / 1000, 0.05) : 0.016;
+      ultimo = agora;
+      t += dt * 2.1;
+      buf.shift(); buf.push(amostra(t));
+      desenhar();
+      requestAnimationFrame(quadro);
+    }
+
+    ScrollTrigger.create({
+      trigger: '.painel', start: 'top bottom', end: 'bottom top',
+      onToggle: function (self) {
+        ligado = self.isActive;
+        ultimo = 0;
+        if (ligado) requestAnimationFrame(quadro);
+      }
+    });
+
+    /* --- a pílula percorre o trilho --------------------------------------
+       x puro, porque a centragem vertical é do flex do trilho: assim o
+       transform tem um dono só.                                           */
+    if (trilho && pilula) {
+      var tw = gsap.to(pilula, {
+        x: function () { return trilho.clientWidth - pilula.offsetWidth; },
+        duration: 3.4, ease: 'power2.inOut',
+        yoyo: true, repeat: -1, repeatDelay: 0.5
+      });
+      /* invalidate relê o valor por função: sem isso a pílula guardaria a
+         largura do trilho de quando a página abriu.                      */
+      window.addEventListener('resize', function () { tw.invalidate(); });
+    }
+
+    /* --- ligar o painel --------------------------------------------------- */
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try { sp = new SplitText('#painel-title', { type: 'chars' }); alvos = sp.chars; }
+        catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = [$('#painel-title')];
+
+      gsap.timeline({
+        scrollTrigger: { trigger: '.painel', start: 'top 68%', once: true },
+        defaults: { ease: CFG.ease }
+      })
+      .from('.painel__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from(alvos, {
+        opacity: 0, yPercent: 60, rotationX: -70, transformOrigin: '50% 100% -20px',
+        duration: 0.8, stagger: sp ? 0.016 : 0
+      }, 0.06)
+      .from('.painel__shell', { opacity: 0, y: 34, duration: 0.9 }, 0.2)
+      /* as células acendem em sequência, como um painel dando partida */
+      /* clearProps: o .from deixa um transform inline no fim e ele venceria
+         o translateY do :hover, que é o que substituiu a lâmpada.       */
+      .from('.cel', { opacity: 0, y: 22, duration: 0.7, stagger: 0.09,
+                      clearProps: 'transform' }, 0.42)
+      .to(barras, { scaleY: 1, duration: 0.75, stagger: 0.07, ease: 'back.out(1.6)' }, 0.72)
+      .from('.selo', { opacity: 0, scale: 0.7, duration: 0.5 }, 1.12)
+      .from('.pilula', { opacity: 0, scale: 0.8, duration: 0.5 }, 1.0)
+      .from('.cluster__c', { opacity: 0, scale: 0.6, duration: 0.5, stagger: 0.1 }, 1.0);
+    });
+  }
+
+  /* ======================================================================
+     7.35 · QUARTA DOBRA · A PROVA
+
+     Oito assinaturas geradas por código. Cada figura tem uma semente, e da
+     semente saem o número de traços, a inclinação, a amplitude e as
+     frequências: por isso nenhuma repete a outra. A espessura vem da
+     velocidade local da curva, a mesma regra da caneta.
+     ====================================================================== */
+  function provaFold() {
+    var sec = $('.prova');
+    if (!sec) return;
+    var figuras = $$('.assina', sec);
+    if (!figuras.length) return;
+
+    var VB_W = 300, VB_H = 110;      /* viewBox das telas de assinatura     */
+    var W_MIN = 0.9, W_MAX = 4.4;    /* espessura do traço, em unidades     */
+
+    /* gerador congruente linear: mesma semente, mesma assinatura sempre */
+    function sorteio(semente) {
+      var e = semente >>> 0;
+      return function () {
+        e = (Math.imul(e, 1664525) + 1013904223) >>> 0;
+        return (e >>> 8) / 0xFFFFFF;
+      };
+    }
+
+    /* Uma passada de caneta escrevendo cursivo. Cada "letra" é um arco em
+       que o x AVANÇA mas também recua no meio: é esse recuo que faz o traço
+       cruzar consigo mesmo e virar laço, que é o que separa uma assinatura
+       de uma onda. Alturas sorteadas por letra dão as hastes e as caudas.  */
+    function curva(r) {
+      var pts = [], POR_LETRA = 26;
+      var letras = 5 + Math.floor(r() * 4);
+      var x0 = VB_W * 0.07;
+      var largura = VB_W * (0.72 + r() * 0.18);
+      var passo = largura / letras;
+      var base = VB_H * (0.66 + r() * 0.06);
+      var sobe = VB_H * (0.04 + r() * 0.12);
+      var entrada = VB_H * (0.34 + r() * 0.18);
+
+      for (var k = 0; k < letras; k++) {
+        var alt = (k === 0) ? entrada : VB_H * (0.11 + r() * 0.21);
+        var desce = (k > 0 && r() > 0.76) ? VB_H * 0.20 : 0;
+        var volta = passo * (0.20 + r() * 0.26);
+        for (var i = 0; i < POR_LETRA; i++) {
+          var t = i / POR_LETRA;
+          var p = (k + t) / letras;
+          pts.push({
+            x: x0 + passo * (k + t) - Math.sin(t * Math.PI * 2) * volta,
+            y: base - sobe * p
+                    - Math.sin(t * Math.PI) * alt
+                    + Math.sin(t * Math.PI * 2) * desce * 0.5
+          });
+        }
+      }
+      /* cauda: sai reto para a direita e sobe, como quem tira a caneta */
+      var xf = x0 + passo * letras, yf = base - sobe;
+      for (var j = 1; j <= 20; j++) {
+        var u = j / 20;
+        pts.push({ x: xf + u * VB_W * 0.11, y: yf - u * VB_H * 0.13 });
+      }
+      return pts;
+    }
+
+    /* rubrica: risco rápido da direita para a esquerda, por baixo do nome */
+    function rubrica(r) {
+      var pts = [], N = 64;
+      var xa = VB_W * (0.80 + r() * 0.12), xb = VB_W * (0.06 + r() * 0.10);
+      var y = VB_H * (0.88 + r() * 0.06), arco = VB_H * (0.06 + r() * 0.08);
+      for (var i = 0; i <= N; i++) {
+        var t = i / N;
+        pts.push({ x: xa + (xb - xa) * t, y: y - Math.sin(t * Math.PI) * arco });
+      }
+      return pts;
+    }
+
+    /* Espessura pela velocidade local, calibrada NO PRÓPRIO traço: o divisor
+       sai do maior passo encontrado, e não de um número fixo. Com valor fixo
+       uma assinatura curta saía com espessura constante.                  */
+    function largura(pts) {
+      var passos = [], maior = 0.0001, i;
+      for (i = 0; i < pts.length; i++) {
+        var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d = pts[i].novo ? 0 : Math.sqrt(dx * dx + dy * dy) / 2;
+        passos.push(d);
+        if (d > maior) maior = d;
+      }
+      var w = W_MAX * 0.8;
+      for (i = 0; i < pts.length; i++) {
+        var alvo = W_MAX - (W_MAX - W_MIN) * Math.min(passos[i] / (maior * 0.82), 1);
+        w += (alvo - w) * 0.35;
+        pts[i].w = w;
+      }
+    }
+
+    function montar(fig) {
+      var r = sorteio(parseInt(fig.dataset.seed, 10) || 1);
+      var passadas = [curva(r)];
+      /* parte delas ganha rubrica, como acontece com gente de verdade */
+      if (r() > 0.55) passadas.push(rubrica(r));
+
+      var pts = [];
+      passadas.forEach(function (passada) {
+        passada.forEach(function (q, j) {
+          pts.push({ x: q.x, y: q.y, novo: j === 0 });   /* novo = tirou a caneta */
+        });
+      });
+      largura(pts);
+
+      fig._pts = pts;
+      fig._cv = $('.assina__tinta', fig);
+      fig._ctx = fig._cv.getContext('2d');
+      fig._ate = 0;
+      medir(fig);
+    }
+
+    /* O canvas desenha nas MESMAS unidades dos pontos (300 x 110) e com
+       escala uniforme. Esticar a caixa para preencher a célula engordaria
+       o traço num eixo só, e a caligrafia perderia o desenho da pena.    */
+    function medir(fig) {
+      var cv = fig._cv, ctx = fig._ctx;
+      var cw = cv.clientWidth, ch = cv.clientHeight;
+      if (!cw || !ch) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(cw * dpr);
+      cv.height = Math.round(ch * dpr);
+      var e = Math.min(cw / VB_W, ch / VB_H);
+      fig._e = e; fig._ox = 0; fig._oy = (ch - VB_H * e) / 2;
+      ctx.setTransform(dpr * e, 0, 0, dpr * e, dpr * fig._ox, dpr * fig._oy);
+      ctx.fillStyle = '#1C1C1C';
+    }
+
+    function segmento(ctx, a, b) {
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / len, ny = dx / len;
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * a.w / 2, a.y + ny * a.w / 2);
+      ctx.lineTo(b.x + nx * b.w / 2, b.y + ny * b.w / 2);
+      ctx.lineTo(b.x - nx * b.w / 2, b.y - ny * b.w / 2);
+      ctx.lineTo(a.x - nx * a.w / 2, a.y - ny * a.w / 2);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.w / 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function limpar(fig) {
+      var ctx = fig._ctx, cv = fig._cv;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
+      fig._ate = 0;
+    }
+
+    /* Desenho INCREMENTAL: só acrescenta o que falta desde o último quadro.
+       Recorte por retângulo não serviria aqui, porque em letra cursiva o x
+       recua dentro de cada laço e a revelação por x atropelaria o traço.  */
+    function revelar(fig, p) {
+      var pts = fig._pts;
+      if (!pts || !fig._e) return;
+      var ate = Math.max(0, Math.min(pts.length - 1, Math.round(p * (pts.length - 1))));
+      if (ate < fig._ate) limpar(fig);
+      for (var i = fig._ate + 1; i <= ate; i++) {
+        if (!pts[i].novo) segmento(fig._ctx, pts[i - 1], pts[i]);
+      }
+      fig._ate = ate;
+      var ponta = $('.assina__ponta', fig);
+      if (ponta) ponta.style.transform = 'translate3d(' +
+        (pts[ate].x * fig._e + fig._ox).toFixed(1) + 'px,' +
+        (pts[ate].y * fig._e + fig._oy).toFixed(1) + 'px,0)';
+    }
+
+    figuras.forEach(montar);
+
+    function estatico() {
+      figuras.forEach(function (f) { limpar(f); revelar(f, 1); });
+    }
+
+    if (reduced || isMobile) { estatico(); return; }
+
+    figuras.forEach(function (f) { revelar(f, 0); });
+    window.addEventListener('resize', function () {
+      figuras.forEach(function (f) {
+        var cheio = f._ate >= f._pts.length - 1;
+        medir(f); limpar(f); if (cheio) revelar(f, 1);
+      });
+    });
+
+    /* uma assinatura escreve depois da outra, em cascata */
+    function escrever(fig, atraso) {
+      var e = { p: 0 };
+      var ponta = $('.assina__ponta', fig);
+      return gsap.to(e, {
+        p: 1, duration: 1.15, ease: 'power1.inOut', delay: atraso,
+        onStart: function () { if (ponta) gsap.to(ponta, { opacity: 1, duration: 0.14 }); },
+        onUpdate: function () { revelar(fig, e.p); },
+        onComplete: function () { if (ponta) gsap.to(ponta, { opacity: 0, duration: 0.34 }); }
+      });
+    }
+
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try { sp = new SplitText('#prova-title', { type: 'chars' }); alvos = sp.chars; }
+        catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = [$('#prova-title')];
+
+      gsap.timeline({
+        scrollTrigger: { trigger: '.prova', start: 'top 70%', once: true },
+        defaults: { ease: CFG.ease }
+      })
+      .from('.prova__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from(alvos, {
+        opacity: 0, yPercent: 60, rotationX: -70, transformOrigin: '50% 100% -20px',
+        duration: 0.8, stagger: sp ? 0.015 : 0
+      }, 0.06)
+      .from('.prova__sub', { opacity: 0, y: 16, duration: 0.8 }, 0.34)
+      .from('.assina', { opacity: 0, y: 20, duration: 0.6, stagger: 0.06 }, 0.46)
+      .add(function () {
+        figuras.forEach(function (f, i) { escrever(f, i * 0.16); });
+      }, 0.62)
+      .from('.selos li', { opacity: 0, y: 14, duration: 0.6, stagger: 0.07 }, 2.1);
+    });
+
+    /* passar o mouse reescreve: o traço é código, então reproduzir é grátis */
+    figuras.forEach(function (fig) {
+      fig.addEventListener('pointerenter', function () {
+        if (fig._rodando && fig._rodando.isActive()) return;
+        fig._rodando = escrever(fig, 0);
+      });
+    });
+  }
+
+  /* ======================================================================
+     7.4 · QUINTA DOBRA · O ULTIMATO
+
+     O relógio é conteúdo, não enfeite: fica numa função própria que roda
+     mesmo sem GSAP e mesmo com movimento reduzido. Quem depende do GSAP é
+     só o rolar do dígito e a entrada da dobra.
+     ====================================================================== */
+  var RESTAM = 63, LOTE = 240;
+
+  /* Fim do mês corrente, 23:59:59. Alvo determinístico de propósito: um
+     contador por visitante seria um relógio falso, que reinicia para cada
+     um. Este é o mesmo para todo mundo e não expira.                     */
+  function fimDoLote() {
+    var a = new Date();
+    return new Date(a.getFullYear(), a.getMonth() + 1, 0, 23, 59, 59, 0);
+  }
+
+  function relogioLote() {
+    var raiz = $('#fim-relogio');
+    if (!raiz) return null;
+    var pares = $$('.grupo__par', raiz);
+    var podeRolar = !reduced && typeof gsap !== 'undefined';
+
+    /* A fita traz DOIS ciclos de 0 a 9 mais um 0 extra: 21 quadros.
+       O repouso do valor v fica no segundo ciclo, no índice 10+v. Isso dá
+       dez casas de sobra acima para o giro de entrada e uma casa abaixo
+       para o 9 virar 0 continuando a descer, como num odômetro.
+       E a posição é calculada sobre o TOTAL de quadros: yPercent é relativo
+       à altura da própria fita, não à do dígito, então -100% aqui moveria
+       os 21 quadros de uma vez.                                          */
+    var ITENS = 21;
+    function paraIndice(k) { return -(k * 100 / ITENS); }
+
+    pares.forEach(function (par) {
+      for (var d = 0; d < 2; d++) {
+        var cx = document.createElement('span');
+        cx.className = 'dig';
+        cx.dataset.v = '0';
+        var fita = document.createElement('span');
+        fita.className = 'dig__fita';
+        for (var n = 0; n < ITENS; n++) {
+          var i = document.createElement('i');
+          i.textContent = String(n % 10);
+          fita.appendChild(i);
+        }
+        cx.appendChild(fita);
+        par.appendChild(cx);
+      }
+    });
+
+    var digitos = $$('.dig', raiz);
+
+    function assentar(fita, k) {
+      if (podeRolar) gsap.set(fita, { yPercent: paraIndice(k) });
+      else fita.style.transform = 'translateY(' + paraIndice(k) + '%)';
+    }
+
+    function porDigito(cx, v, animar) {
+      var fita = cx.firstElementChild;
+      var antes = parseInt(cx.dataset.v, 10);
+      if (antes === v) return;
+      cx.dataset.v = String(v);
+      if (!animar || !podeRolar) { gsap.killTweensOf(fita); assentar(fita, 10 + v); return; }
+      /* O relógio manda na fita. Sem matar o tween anterior, o giro de
+         entrada, que é mais longo, continuaria escrevendo por cima e o
+         dígito pularia valores enquanto o relógio já tinha avançado.    */
+      gsap.killTweensOf(fita);
+      /* de 9 para 0 desce até o 0 extra do fim e volta sem transição */
+      var alvo = (v === 0 && antes === 9) ? 20 : 10 + v;
+      gsap.to(fita, {
+        yPercent: paraIndice(alvo), duration: 0.5, ease: CFG.ease,
+        onComplete: function () { if (alvo === 20) assentar(fita, 10); }
+      });
+    }
+
+    function pintar(animar) {
+      var falta = Math.max(0, fimDoLote() - new Date());
+      var s = Math.floor(falta / 1000);
+      var v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24,
+               Math.floor(s / 60) % 60, s % 60];
+      for (var g = 0; g < 4; g++) {
+        var txt = String(Math.min(v[g], 99)).padStart(2, '0');
+        porDigito(digitos[g * 2],     +txt[0], animar);
+        porDigito(digitos[g * 2 + 1], +txt[1], animar);
+      }
+    }
+
+    pintar(false);
+    setInterval(function () { pintar(true); }, 1000);
+
+    return {
+      digitos: digitos,
+      valorAtual: function (i) { return parseInt(digitos[i].dataset.v, 10); },
+      /* usado no fim do giro de entrada: o horário pode ter avançado
+         enquanto os dígitos giravam                                     */
+      sincronizar: function () { pintar(false); },
+      /* o giro de entrada sobe dez casas: sai do mesmo dígito no primeiro
+         ciclo e desce até o repouso no segundo                           */
+      indicePartida: function (i) { return paraIndice(parseInt(digitos[i].dataset.v, 10)); },
+      indiceRepouso: function (i) { return paraIndice(10 + parseInt(digitos[i].dataset.v, 10)); }
+    };
+  }
+
+  function fimFold() {
+    var sec = $('.fim');
+    if (!sec) return;
+    var video = $('#fim-video');
+    var barra = $('#lote-barra');
+    var elN   = $('#lote-n');
+
+    var rel = relogioLote();
+
+    /* estático: número cheio, barra cheia, vídeo parado no pôster */
+    if (reduced || isMobile) {
+      if (elN) elN.textContent = String(RESTAM);
+      if (barra) barra.style.transform = 'scaleX(' + (RESTAM / LOTE) + ')';
+      if (video && !reduced) { video.play().catch(function () {}); }
+      return;
+    }
+
+    if (barra) gsap.set(barra, { scaleX: 0 });
+
+    /* o vídeo só roda enquanto a dobra está na tela */
+    ScrollTrigger.create({
+      trigger: '.fim', start: 'top bottom', end: 'bottom top',
+      onToggle: function (self) {
+        if (!video) return;
+        if (self.isActive) video.play().catch(function () {});
+        else video.pause();
+      }
+    });
+
+    /* respiro lento no vídeo, e o cursor desloca o quadro alguns pixels */
+    gsap.fromTo(video, { scale: 1.14 }, {
+      scale: 1.04, ease: 'none',
+      scrollTrigger: { trigger: '.fim', start: 'top bottom', end: 'bottom top', scrub: 1 }
+    });
+    var vx = gsap.quickTo(video, 'x', { duration: 0.9, ease: 'power3.out' });
+    var vy = gsap.quickTo(video, 'y', { duration: 0.9, ease: 'power3.out' });
+    sec.addEventListener('pointermove', function (e) {
+      var r = sec.getBoundingClientRect();
+      vx((e.clientX - r.left - r.width / 2) / r.width * -26);
+      vy((e.clientY - r.top - r.height / 2) / r.height * -18);
+    });
+
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try { sp = new SplitText('#fim-title', { type: 'lines,chars' }); alvos = sp.chars; }
+        catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = $$('#fim-title .ln');
+
+      var tl = gsap.timeline({
+        scrollTrigger: { trigger: '.fim', start: 'top 68%', once: true },
+        defaults: { ease: CFG.ease }
+      })
+      .from('.fim__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from(alvos, {
+        opacity: 0, yPercent: 70, rotationX: -80, transformOrigin: '50% 100% -24px',
+        duration: 0.9, stagger: sp ? 0.014 : 0.1
+      }, 0.06)
+      .from('.fim__sub', { opacity: 0, y: 16, duration: 0.8 }, 0.4);
+
+      /* Os dígitos entram girando e assentam no valor real, como um painel
+         de aeroporto acertando o horário.                                */
+      if (rel) {
+        rel.digitos.forEach(function (cx, i) {
+          tl.fromTo(cx.firstElementChild,
+            { yPercent: rel.indicePartida(i) },
+            { yPercent: rel.indiceRepouso(i),
+              duration: 1.15 + i * 0.05, ease: 'power3.out' },
+            0.52 + i * 0.045);
+        });
+      }
+      /* o giro terminou: reancora no horário de agora, não no de quando a
+         linha do tempo foi montada                                       */
+      if (rel) tl.add(function () { rel.sincronizar(); }, 1.85);
+      tl.from('.grupo__rot,.relogio__sep,#fim-prazo', { opacity: 0, duration: 0.6, stagger: 0.03 }, 1.1)
+        .from('.lote', { opacity: 0, y: 14, duration: 0.6 }, 1.2)
+        .to(barra, { scaleX: RESTAM / LOTE, duration: 1.1, ease: 'power2.out' }, 1.3)
+        .from('.fim__cta', { opacity: 0, y: 18, duration: 0.7 }, 1.4)
+        .from('.fim__contato', { opacity: 0, duration: 0.6 }, 1.55);
+
+      /* o contador de unidades desce até o número real */
+      if (elN) {
+        var contador = { v: LOTE };
+        tl.to(contador, {
+          v: RESTAM, duration: 1.2, ease: 'power2.out', snap: { v: 1 },
+          onUpdate: function () { elN.textContent = String(Math.round(contador.v)); }
+        }, 1.3);
+      }
+    });
+  }
+
+  /* ======================================================================
+     8 · CAMINHO MOBILE E SEM GSAP: vídeo em loop, sem pin
+     ====================================================================== */
+  function startVideoFallback() {
+    if (!video) return;
+    /* A fluidez é inferior à do canvas, mas o custo em rede é muito menor:
+       não faz sentido baixar 192 JPGs num plano de dados.                 */
+    canvas.style.display = 'none';
+    video.style.display = 'block';
+    video.setAttribute('preload', 'auto');
+    video.removeAttribute('aria-hidden');
+    video.setAttribute('aria-label', 'A caneta ARTOOLS PEN escrevendo em um caderno.');
+    var p = video.play();
+    if (p && p.catch) { p.catch(function () { /* autoplay negado, tudo bem */ }); }
+  }
+
+  /* ======================================================================
+     9 · BOOT
+     ====================================================================== */
+  function revealNav() {
+    setTimeout(function () { $('#nav').classList.add('is-loaded'); }, 100);
+  }
+
+  /* O SplitText mede a headline para quebrar em linhas. Rodando antes da
+     Inter carregar, ele mede a fonte de fallback e as quebras saem erradas
+     quando a real entra. Então a entrada espera as fontes.                */
+  function whenFontsReady(cb) {
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(cb).catch(cb); }
+    else { cb(); }
+  }
+
+  function init() {
+    revealNav();
+    placeCallouts();
+    buildLines();
+
+    /* --- caminho leve: mobile ------------------------------------------- */
+    if (isMobile) {
+      if (loader) loader.style.display = 'none';
+      startVideoFallback();
+      particles(); magnetic(); cursorGlow();
+
+      gsap.utils.toArray('.js-fade').forEach(function (el) {
+        gsap.to(el, {
+          opacity: 1, y: 0, duration: 1, ease: CFG.ease,
+          scrollTrigger: { trigger: el, start: 'top 88%' }
+        });
+      });
+      anatomyFold();
+      painelFold();
+      provaFold();
+      fimFold();
+      if (!reduced) whenFontsReady(intro);
+      return;
+    }
+
+    var loaderFill = $('#loader-fill'), loaderPct = $('#loader-pct');
+
+    preload(function (ratio) {
+      var pct = Math.round(ratio * 100);
+      if (loaderFill) loaderFill.style.width = pct + '%';
+      if (loaderPct) loaderPct.textContent = pct + '%';
+      if (frames[0] && frames[0].width && !state.painted) {
+        state.painted = true; resize(); draw(0);
+      }
+    }).then(function () {
+      resize(); draw(0); updateLines();
+
+      window.addEventListener('resize', function () {
+        resize(); draw(Math.round(state.frame)); updateLines();
+      });
+
+      gsap.to(loader, {
+        opacity: 0, duration: 0.6, ease: CFG.ease,
+        onComplete: function () { loader.style.display = 'none'; }
+      });
+
+      /* --- menos movimento: estado estático, sem pin nem scrub ---------- */
+      if (reduced) {
+        document.body.classList.add('no-motion');
+        state.frame = 71; state.zoom = 1.04;
+        draw(71);
+        gsap.set(calloutEls, { opacity: 1, scale: 1, y: 0 });
+        updateLines();
+        /* o HUD é um readout: precisa dizer o quadro que está na tela */
+        if (roFrame) roFrame.textContent = '072';
+        if (roPct) roPct.textContent = String(Math.round((71 / (CFG.frameCount - 1)) * 100));
+      anatomyFold();
+      painelFold();
+      provaFold();
+      fimFold();
+        return;
+      }
+
+      particles(); magnetic(); cursorGlow();
+      whenFontsReady(intro);
+      buildScrollScene();
+      anatomyFold();
+      painelFold();
+      provaFold();
+      fimFold();
+
+      /* o pin muda a altura do documento: o Lenis precisa saber */
+      ScrollTrigger.refresh();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+</body>
+</html>
