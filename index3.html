@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>AXIS.PEN · Precisão que você sente</title>
+<title>ARTOOLS PEN · Precisão que você sente</title>
 <meta name="description" content="Ponta de 0,3 mm, corpo em titânio Gr5 e sete sensores de pressão. A caneta calibrada para a curva da sua mão." />
 <meta name="theme-color" content="#FFFFFF" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%2360A5FA'%3E%3Cellipse cx='12' cy='6.4' rx='2.5' ry='5'/%3E%3Cellipse cx='12' cy='17.6' rx='2.5' ry='5'/%3E%3Cellipse cx='6.4' cy='12' rx='5' ry='2.5'/%3E%3Cellipse cx='17.6' cy='12' rx='5' ry='2.5'/%3E%3C/g%3E%3C/svg%3E" />
 
 <!--
   ============================================================================
-  AXIS.PEN · HERO COM SCROLL DIRIGIDO (pin + scrub)
+  ARTOOLS PEN · HERO COM SCROLL DIRIGIDO (pin + scrub)
   ============================================================================
 
   ESTÉTICA
@@ -250,6 +250,7 @@ a{color:inherit;text-decoration:none;}
 .brand__name{
   font-size:var(--fs-lg);font-weight:var(--fw-bold);
   letter-spacing:var(--track-tighter);
+  white-space:nowrap;      /* o espaço de "ARTOOLS PEN" não é ponto de quebra */
 }
 .brand__name span{font-weight:var(--fw-light);color:var(--stone-400);}
 
@@ -303,7 +304,11 @@ a{color:inherit;text-decoration:none;}
   font-family:var(--font-mono);font-size:9px;text-transform:uppercase;
   letter-spacing:var(--track-widest);opacity:0.62;
 }
-.btn-solid__main{font-size:var(--fs-xs);font-weight:var(--fw-semibold);letter-spacing:var(--track-wide);}
+.btn-solid__main{
+  font-size:var(--fs-xs);font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-wide);white-space:nowrap;
+}
+.btn-solid__curto{display:none;}
 
 /* ==========================================================================
    5 · HERO
@@ -983,120 +988,243 @@ a{color:inherit;text-decoration:none;}
 }
 
 /* ==========================================================================
-   6.7 · QUARTA DOBRA · ASSINE
+   6.65 · QUARTA DOBRA · A PROVA
 
-   O fecho devolve o traço para quem está lendo. A página inteira falou de
-   captura, pressão e vetor; aqui a pessoa desenha e vê as três coisas
-   acontecerem no próprio gesto: a espessura responde à velocidade, o HUD
-   conta as amostras e o botão exporta o desenho em SVG de verdade.
+   A dobra que arma o ultimato. As três anteriores dizem o que a caneta é e
+   o que ela faz; esta responde "quem mais escreve com ela", que é a última
+   objeção antes do preço.
 
-   Esta seção também é o destino de #filosofia, #pre-venda e #contato, que
-   a navbar prometia e nenhuma seção entregava.
+   As assinaturas não são fontes nem imagens: são geradas por código, uma
+   curva por semente, e desenhadas como SHAPE PREENCHIDO de largura variável
+   pela mesma regra do produto (mais rápido, mais fino). Por isso nenhuma
+   sai igual à outra, que é literalmente o que o título afirma.
    ========================================================================== */
-.assine{
+.prova{
   position:relative;z-index:2;
   min-height:100svh;display:flex;align-items:center;
-  padding:clamp(5.5rem,10vh,7rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  padding:clamp(5rem,9vh,6.5rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
   background:var(--paper);
   border-top:1px solid var(--stone-200);
   overflow:hidden;
   scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
 }
-.assine__wrap{width:100%;max-width:1080px;margin:0 auto;text-align:center;}
-.assine__label{display:block;margin-bottom:clamp(0.45rem,1.1vh,0.85rem);}
-.assine__title{
-  margin:0;font-size:clamp(2.1rem,5vw,4.2rem);line-height:0.98;
+/* pauta de caderno: a dobra é um livro de assinaturas */
+.prova::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to bottom,rgba(0,0,0,0.030) 1px,transparent 1px);
+  background-size:100% 44px;
+  mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
+}
+.prova__grain{
+  position:absolute;inset:0;pointer-events:none;opacity:0.03;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.prova__wrap{position:relative;width:100%;max-width:var(--shell);margin:0 auto;text-align:center;}
+.prova__label{display:block;margin-bottom:clamp(0.45rem,1.1vh,0.85rem);}
+.prova__title{
+  margin:0;font-size:clamp(1.9rem,4.4vw,3.6rem);line-height:1.0;
   font-weight:var(--fw-black);letter-spacing:var(--track-tighter);color:var(--ink);
   perspective:900px;
 }
-.assine__title em{font-style:normal;color:var(--accent-ink);}
-.assine__sub{
-  margin:clamp(0.7rem,1.8vh,1.15rem) auto 0;max-width:58ch;
+.prova__title em{font-style:normal;color:var(--accent-ink);}
+.prova__sub{
+  margin:clamp(0.7rem,1.8vh,1.15rem) auto 0;max-width:56ch;
   font-size:var(--fs-base);line-height:1.6;color:var(--stone-500);
 }
 
-/* --- retomada das três dobras --------------------------------------------- */
-.recap{
-  display:flex;justify-content:center;flex-wrap:wrap;
-  gap:clamp(0.45rem,1.2vw,0.9rem);
-  margin:clamp(1.1rem,2.8vh,1.9rem) 0 0;padding:0;list-style:none;
+/* --- o livro de assinaturas ------------------------------------------------ */
+.livro{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(0.8rem,1.6vw,1.6rem);
+  margin:clamp(1.4rem,3.4vh,2.4rem) 0 0;
 }
-.recap a{
-  display:inline-flex;align-items:center;gap:0.65rem;
-  padding:0.5rem 1rem;border-radius:var(--r-full);
-  border:1px solid var(--stone-200);background:var(--stone-50);
-  transition:border-color var(--dur-fast) var(--ease-signature),
-             background-color var(--dur-fast) var(--ease-signature);
+.assina{
+  position:relative;padding:clamp(0.7rem,1.4vw,1.1rem) clamp(0.5rem,1vw,0.9rem) 0;
+  border-top:1px solid var(--stone-200);
+  text-align:left;cursor:default;
 }
-.recap a:hover{border-color:var(--stone-400);background:var(--paper);}
-.recap b{
-  font-size:var(--fs-sm);font-weight:var(--fw-bold);
-  color:var(--ink);letter-spacing:var(--track-tighter);
+.assina__tela{position:relative;width:100%;height:clamp(76px,8.5vh,116px);}
+.assina__tinta{display:block;width:100%;height:100%;}
+/* ponta correndo no fim do traço enquanto ele nasce */
+.assina__ponta{
+  position:absolute;top:0;left:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;
+  border-radius:var(--r-full);background:var(--accent);
+  box-shadow:0 0 14px 3px rgba(96,165,250,0.65);
+  opacity:0;pointer-events:none;will-change:transform,opacity;
 }
-.recap small{font-size:0.72em;font-weight:var(--fw-medium);color:var(--stone-400);margin-left:0.22em;}
-
-/* --- a área de assinatura -------------------------------------------------- */
-.pad{
-  position:relative;margin:clamp(1.1rem,2.8vh,1.9rem) 0 0;
-  height:clamp(186px,29vh,290px);
-  border-radius:var(--r-2xl);
-  border:1px solid var(--stone-200);background:var(--stone-50);
-  overflow:hidden;
-  transition:border-color var(--dur-fast) var(--ease-signature),
-             box-shadow var(--dur-fast) var(--ease-signature);
+.assina__nome{
+  display:block;margin-top:0.55rem;
+  font-size:var(--fs-sm);font-weight:var(--fw-semibold);
+  letter-spacing:var(--track-tighter);color:var(--ink);
 }
-.pad:hover{border-color:var(--stone-300);}
-.pad.is-ativo{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
-/* touch-action:none, senão no telefone o gesto vira rolagem da página */
-.pad canvas{
-  position:absolute;inset:0;display:block;width:100%;height:100%;
-  cursor:crosshair;touch-action:none;
-}
-.pad__base{
-  position:absolute;left:9%;right:9%;bottom:33%;height:1px;pointer-events:none;
-  background:repeating-linear-gradient(90deg,var(--stone-300) 0 6px,transparent 6px 12px);
-}
-.pad__hint{
-  position:absolute;left:0;right:0;bottom:clamp(0.7rem,1.8vh,1.1rem);
-  font-size:var(--fs-sm);color:var(--stone-400);pointer-events:none;
-  transition:opacity var(--dur-fast) var(--ease-signature);
-}
-.pad.is-usado .pad__hint{opacity:0;}
-
-/* --- leitura e ações ------------------------------------------------------- */
-.assine__hud{
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
-  gap:clamp(0.8rem,2vw,1.7rem);
-  margin-top:clamp(0.75rem,1.7vh,1.15rem);
-}
-.assine__hud b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
-.assine__acoes{display:flex;gap:0.45rem;}
-.assine__acoes button{
+.assina__of{
+  display:block;margin-top:0.1rem;
   font-family:var(--font-mono);font-size:var(--fs-micro);
-  text-transform:uppercase;letter-spacing:var(--track-widest);
-  color:var(--stone-500);padding:0.38rem 0.78rem;
-  border-radius:var(--r-full);border:1px solid var(--stone-200);
-  background:transparent;cursor:pointer;
-  transition:border-color var(--dur-fast) var(--ease-signature),
-             color var(--dur-fast) var(--ease-signature);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-400);
 }
-.assine__acoes button:hover:not(:disabled){border-color:var(--stone-400);color:var(--ink);}
-.assine__acoes button:disabled{opacity:0.38;cursor:not-allowed;}
+.assina__n{
+  position:absolute;top:clamp(0.7rem,1.4vw,1.1rem);right:clamp(0.5rem,1vw,0.9rem);
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  letter-spacing:var(--track-widest);color:var(--stone-300);
+}
+
+/* --- faixa de confiança ---------------------------------------------------- */
+.selos{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:clamp(0.5rem,1.4vw,1rem);
+  margin:clamp(1.4rem,3.4vh,2.4rem) 0 0;padding:0;list-style:none;
+}
+.selos li{
+  display:inline-flex;align-items:center;gap:0.55rem;
+  padding:0.55rem 1.05rem;border-radius:var(--r-full);
+  border:1px solid var(--stone-200);background:var(--stone-50);
+  font-size:var(--fs-xs);color:var(--stone-500);
+}
+.selos b{color:var(--ink);font-weight:var(--fw-semibold);}
+.selos svg{width:15px;height:15px;flex:none;color:var(--accent-ink);}
+
+/* ==========================================================================
+   6.7 · QUINTA DOBRA · O ULTIMATO
+
+   Fecho cinematográfico: vídeo em tela cheia, título em lettering
+   transparente e um relógio que corre de verdade. Tudo centralizado, porque
+   a dobra existe para uma decisão só.
+
+   O título usa mix-blend-mode:difference com texto branco, que é a
+   "Transparent Lettering / Signature Look" nomeada no DS: sobre área clara
+   ele vira quase preto, sobre a caneta escura ele vira claro. Por isso o
+   véu branco por baixo é obrigatório, e não decorativo: sem ele o título
+   perde a leitura no meio do vídeo.
+   ========================================================================== */
+.fim{
+  position:relative;z-index:2;isolation:isolate;
+  min-height:100svh;display:flex;align-items:center;justify-content:center;
+  padding:clamp(5rem,9vh,6.5rem) var(--pad-x) clamp(2rem,5vh,3.5rem);
+  background:var(--paper);
+  border-top:1px solid var(--stone-200);
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-y) * 2 + 56px);
+}
+/* Nenhuma camada aqui usa z-index, de propósito: z-index em elemento
+   posicionado abre contexto de empilhamento, e o título deixaria de compor
+   com o vídeo, virando texto branco chapado. A ordem de pintura vem da
+   ordem no DOM: vídeo, véu, grão, vinheta e por último o conteúdo.      */
+.fim__video{
+  position:absolute;inset:0;pointer-events:none;
+  width:100%;height:100%;object-fit:cover;max-width:none;
+  filter:grayscale(100%) contrast(1.1) brightness(1.1);   /* grade do DS   */
+  will-change:transform;
+}
+/* .hero-overlay do DS: deixa a imagem sangrar sem tirar a leitura */
+.fim__veu{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,
+    rgba(255,255,255,0.90) 0%,rgba(255,255,255,0.86) 34%,
+    rgba(255,255,255,0.66) 52%,rgba(255,255,255,0.90) 72%,
+    rgba(255,255,255,0.96) 100%);
+}
+.fim__grain{
+  position:absolute;inset:0;pointer-events:none;opacity:0.03;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.fim__vinheta{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 78% 70% at 50% 50%,
+    rgba(255,255,255,0) 52%,rgba(28,28,28,0.10) 100%);
+}
+.fim__wrap{
+  position:relative;
+  width:100%;max-width:940px;margin:0 auto;text-align:center;
+}
+.fim__label{display:block;margin-bottom:clamp(0.5rem,1.2vh,0.9rem);}
+.fim__title{
+  margin:0;font-size:clamp(2.2rem,6vw,5.2rem);line-height:0.94;
+  font-weight:var(--fw-black);letter-spacing:var(--track-tighter);
+  perspective:900px;
+  /* o lettering assinatura do DS */
+  mix-blend-mode:difference;color:#FFFFFF;
+}
+.fim__title .ln{display:block;white-space:nowrap;}
+.fim__sub{
+  margin:clamp(0.8rem,2vh,1.35rem) auto 0;max-width:54ch;
+  font-size:var(--fs-base);line-height:1.6;color:var(--stone-500);
+}
+
+/* --- relógio do lote -------------------------------------------------------
+   Cada dígito é uma fita 0..9 mais um 0 extra no fim. O extra existe para o
+   giro de 9 para 0 continuar descendo, como num odômetro de verdade, em vez
+   de voltar rodando para trás.                                            */
+.relogio{
+  display:flex;align-items:flex-start;justify-content:center;
+  gap:clamp(0.7rem,2vw,1.6rem);
+  margin:clamp(1.2rem,3.2vh,2.2rem) 0 0;
+}
+.grupo{display:flex;flex-direction:column;align-items:center;gap:0.45rem;}
+.grupo__par{display:flex;gap:2px;}
+.grupo__rot{
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-500);
+}
+.dig{
+  position:relative;overflow:hidden;
+  width:clamp(30px,3.4vw,52px);
+  height:clamp(44px,5vw,74px);
+  border-radius:var(--r-lg);
+  background:var(--paper);border:1px solid var(--stone-200);
+  box-shadow:0 1px 2px rgba(28,28,28,0.05);
+}
+.dig__fita{display:block;will-change:transform;}
+.dig__fita i{
+  display:flex;align-items:center;justify-content:center;
+  height:clamp(44px,5vw,74px);
+  font-style:normal;
+  font-size:clamp(1.5rem,2.6vw,2.6rem);line-height:1;
+  font-weight:var(--fw-black);letter-spacing:var(--track-tighter);
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.relogio__sep{
+  align-self:center;margin-top:-0.9rem;
+  font-size:clamp(1.2rem,2vw,2rem);font-weight:var(--fw-black);color:var(--stone-300);
+}
+
+/* --- lote ------------------------------------------------------------------ */
+.lote{margin:clamp(1.1rem,2.8vh,1.8rem) auto 0;max-width:440px;}
+.lote__topo{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin-bottom:0.5rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-500);
+}
+.lote__topo b{color:var(--ink);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;}
+.lote__barra{
+  height:4px;border-radius:var(--r-full);overflow:hidden;
+  background:var(--stone-200);
+}
+.lote__barra i{
+  display:block;height:100%;width:100%;border-radius:inherit;
+  background:var(--accent);
+  transform:scaleX(0);transform-origin:left;will-change:transform;
+}
 
 /* --- chamada --------------------------------------------------------------- */
-.assine__cta{
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
-  gap:clamp(0.8rem,2vw,1.5rem);
-  margin-top:clamp(1.1rem,2.8vh,1.9rem);
+.fim__cta{
+  display:flex;flex-direction:column;align-items:center;
+  gap:clamp(0.6rem,1.6vh,1rem);
+  margin-top:clamp(1.2rem,3vh,2rem);
 }
-.assine__cta .cta{margin-top:0;}
-.assine__lote{display:inline-flex;align-items:center;gap:0.55rem;}
-.assine__contato{
-  margin:clamp(0.8rem,1.9vh,1.3rem) 0 0;
-  font-size:var(--fs-xs);color:var(--stone-400);
+.fim__cta .cta{margin-top:0;font-size:var(--fs-base);padding:1.05rem 2rem;}
+.fim__micro{
+  display:inline-flex;align-items:center;gap:0.55rem;
+  font-family:var(--font-mono);font-size:var(--fs-micro);
+  text-transform:uppercase;letter-spacing:var(--track-widest);color:var(--stone-500);
 }
-.assine__contato a{color:var(--stone-500);border-bottom:1px solid var(--stone-300);}
-.assine__contato a:hover{color:var(--ink);border-color:var(--ink);}
+.fim__contato{
+  margin:clamp(0.9rem,2.2vh,1.4rem) 0 0;
+  font-size:var(--fs-xs);color:var(--stone-500);
+}
+.fim__contato a{color:var(--stone-500);border-bottom:1px solid var(--stone-300);}
+.fim__contato a:hover{color:var(--ink);border-color:var(--ink);}
 
 /* ==========================================================================
    7 · RESPONSIVO
@@ -1109,6 +1237,11 @@ a{color:inherit;text-decoration:none;}
 @media (max-width:900px){
   .nav__menu{display:none;}
   .btn-solid__over{display:none;}
+  .btn-solid__longo{display:none;}
+  .btn-solid__curto{display:inline;}
+  /* o "Contato" some aqui: ele reaparece por extenso no fim da página, e
+     sem isso a marca e o botão não cabem lado a lado em 390px           */
+  .btn-ghost{display:none;}
   .atmos__grid{display:none;}
 
   /* A abertura é irmã de .hero__grid, não filha: sem transformar a hero em
@@ -1184,20 +1317,36 @@ a{color:inherit;text-decoration:none;}
   .cel--fluxo{flex-direction:column;align-items:stretch;}
   .cel--fluxo > .fluxo__txt{flex:0 0 auto;}
   .trilho{flex:0 0 auto;min-height:96px;align-self:auto;}
-  /* --- quarta dobra em tela estreita ---
-     A prancheta continua: desenhar com o dedo funciona e é o ponto da
-     dobra. Só encolhe e o HUD passa a caber em duas linhas.              */
-  .assine{min-height:0;display:block;}
-  .assine__title{font-size:clamp(1.8rem,8vw,2.6rem);perspective:none;}
-  .assine__sub{font-size:var(--fs-sm);}
-  .pad{height:clamp(160px,26vh,220px);}
-  .recap{gap:0.45rem;}
-  .recap a{padding:0.45rem 0.8rem;gap:0.5rem;}
-  .assine__cta{flex-direction:column;gap:0.8rem;}
-  .assine__cta .cta{width:100%;justify-content:center;}
+
+  /* --- dobra da prova em tela estreita ---
+     Quatro colunas de assinatura viram duas; abaixo de 520px, uma só.    */
+  .prova{min-height:0;display:block;}
+  .prova__title{font-size:clamp(1.6rem,7.4vw,2.4rem);perspective:none;}
+  .prova__sub{font-size:var(--fs-sm);}
+  .livro{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .assina__tela{height:clamp(70px,17vw,96px);}
+  .selos{gap:0.45rem;}
+  .selos li{padding:0.45rem 0.8rem;}
+
+  /* --- quinta dobra em tela estreita ---
+     O relógio é o que não pode encolher até ficar ilegível: os quatro
+     grupos passam a ocupar duas linhas em vez de quatro colunas.         */
+  .fim{min-height:0;padding-top:clamp(4.5rem,11vh,6rem);}
+  /* dobra curta: o vão claro do véu cairia bem em cima do conteúdo */
+  .fim__veu{background:linear-gradient(to bottom,
+    rgba(255,255,255,0.92) 0%,rgba(255,255,255,0.84) 40%,
+    rgba(255,255,255,0.88) 70%,rgba(255,255,255,0.96) 100%);}
+  .fim__title{font-size:clamp(1.9rem,8.4vw,2.9rem);perspective:none;}
+  .fim__title .ln{white-space:normal;}
+  .fim__sub{font-size:var(--fs-sm);}
+  .relogio{flex-wrap:wrap;gap:0.6rem 1rem;}
+  .relogio__sep{display:none;}
+  .grupo{flex:0 0 calc(50% - 0.5rem);}
+  .fim__cta .cta{width:100%;justify-content:center;}
 }
 
 @media (max-width:520px){
+  .livro{grid-template-columns:minmax(0,1fr);}
   .badge__text{font-size:9px;}
   .specs{flex-direction:column;}
   /* Em coluna o flex-basis passa a valer para a altura: sem zerar, cada spec
@@ -1223,9 +1372,18 @@ a{color:inherit;text-decoration:none;}
      O painel para de correr, mas continua inteiro: barras cheias, pílula
      no início do trilho e osciloscópio num quadro parado.                */
   .barra{transform:scaleY(1) !important;}
-  /* --- quarta dobra sem entrada animada ---
-     A prancheta segue ativa: quem move o traço é a pessoa, não a página. */
-  .pad,.recap li,.assine__hud,.assine__cta,.assine__contato{opacity:1 !important;}
+
+  /* --- dobra da prova sem escrita animada ---
+     As assinaturas nascem inteiras e a ponta some: elas são o conteúdo,
+     a escrita era só a forma de apresentá-lo.                            */
+  .assina__ponta{display:none;}
+
+  /* --- quinta dobra sem entrada animada ---
+     O relógio segue contando: ele informa, não decora. Sai o rolar do
+     dígito, o giro de entrada e o vídeo, que dá lugar ao papel liso.     */
+  .fim__video{display:none;}
+  .fim__veu{background:var(--paper);}
+  .lote__barra i{transform:scaleX(0.2625) !important;}   /* 63 de 240      */
 }
 </style>
 </head>
@@ -1247,7 +1405,7 @@ a{color:inherit;text-decoration:none;}
 <header class="nav" id="nav">
   <div class="nav__inner">
 
-    <a class="brand" href="#hero" aria-label="AXIS ponto PEN, início">
+    <a class="brand" href="#hero" aria-label="ARTOOLS PEN, início">
       <!-- marca: flor de seis pétalas, na cor de acento -->
       <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
         <g fill="currentColor">
@@ -1257,7 +1415,7 @@ a{color:inherit;text-decoration:none;}
         </g>
         <circle cx="12" cy="12" r="2.1" fill="var(--paper)"/>
       </svg>
-      <span class="brand__name">AXIS<span>.PEN</span></span>
+      <span class="brand__name">ARTOOLS<span> PEN</span></span>
     </a>
 
     <nav class="nav__menu" aria-label="Navegação principal">
@@ -1276,7 +1434,10 @@ a{color:inherit;text-decoration:none;}
         </svg>
         <span class="btn-solid__text">
           <span class="btn-solid__over">Lote 01, série limitada</span>
-          <span class="btn-solid__main">Reservar a AXIS</span>
+          <span class="btn-solid__main">
+            <span class="btn-solid__longo">Reservar a ARTOOLS PEN</span>
+            <span class="btn-solid__curto">Reservar</span>
+          </span>
         </span>
       </a>
     </div>
@@ -1297,7 +1458,7 @@ a{color:inherit;text-decoration:none;}
     <div class="aperture__frame">
       <canvas class="aperture__canvas" id="pen-sequence"
               role="img"
-              aria-label="Sequência da caneta AXIS.PEN: o corpo flutuando, o detalhe sob a luz e a caneta escrevendo em um caderno."></canvas>
+              aria-label="Sequência da caneta ARTOOLS PEN: o corpo flutuando, o detalhe sob a luz e a caneta escrevendo em um caderno."></canvas>
 
       <!-- Fallback de tela pequena: mesmo take, em loop, sem scrub.
            Aponta para o encode móvel (960 px, sem áudio, já com o crop dos
@@ -1435,7 +1596,7 @@ a{color:inherit;text-decoration:none;}
   <!-- ---------- HUD ---------- -->
   <div class="hud" aria-hidden="true">
 
-    <div class="hud__vrail hud__vrail--l"><span class="hud__vtext">AXIS.PEN / captura 24 fps</span></div>
+    <div class="hud__vrail hud__vrail--l"><span class="hud__vtext">ARTOOLS PEN / captura 24 fps</span></div>
     <div class="hud__vrail hud__vrail--r"><span class="hud__vtext">calibração ativa</span></div>
 
     <i class="hud__cross hud__cross--tl"></i><i class="hud__cross hud__cross--tr"></i>
@@ -1511,7 +1672,7 @@ a{color:inherit;text-decoration:none;}
 
     <!-- ---------- vista de raio X ---------- -->
     <div class="xray" id="xray" role="img"
-         aria-label="Corte técnico da AXIS.PEN mostrando, da tampa para a ponta: fecho magnético, rádio e memória, processador e sensores, bateria de estado sólido, e cartucho pressurizado com ponta de 0,3 mm.">
+         aria-label="Corte técnico da ARTOOLS PEN mostrando, da tampa para a ponta: fecho magnético, rádio e memória, processador e sensores, bateria de estado sólido, e cartucho pressurizado com ponta de 0,3 mm.">
 
       <!-- a casca externa, sempre visível -->
       <svg class="xray__shell" viewBox="0 0 1600 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -1697,63 +1858,192 @@ a{color:inherit;text-decoration:none;}
   </div>
 </section>
 <!-- ========================================================================
-     QUARTA DOBRA · ASSINE
-     Fecho e chamada. A área de assinatura devolve para quem lê aquilo que
-     as três dobras anteriores descreveram: captura, pressão e vetor.
+     QUARTA DOBRA · A PROVA
+     Livro de assinaturas. Cada traço é gerado por código a partir de uma
+     semente própria e se desenha com a ponta correndo nele.
      ======================================================================== -->
-<section class="assine" id="filosofia" aria-labelledby="assine-title">
-  <div class="assine__wrap">
+<section class="prova" id="prova" aria-labelledby="prova-title">
+  <div class="prova__grain" aria-hidden="true"></div>
 
-    <header>
-      <span class="u-mono assine__label">04 / O convite</span>
-      <h2 class="assine__title" id="assine-title">A última linha é <em>sua</em>.</h2>
-      <p class="assine__sub">
-        Você viu o corpo, os sistemas e o traço. Falta a parte que nenhuma
-        engenharia resolve. Assine abaixo: a espessura responde à sua
-        velocidade, exatamente como responderia no papel.
-      </p>
-    </header>
+  <div class="prova__wrap">
+    <span class="u-mono prova__label">04 / A prova</span>
+    <h2 class="prova__title" id="prova-title">Dez mil traços. <em>Nenhum igual.</em></h2>
+    <p class="prova__sub">
+      Cada ARTOOLS PEN sai gravada com o nome de quem escreve. Estas são oito das
+      assinaturas registradas no lote 01.
+    </p>
 
-    <!-- retomada: cada número leva de volta à dobra onde ele apareceu -->
-    <ul class="recap">
-      <li><a href="#hero"><span class="u-mono">01 / Precisão</span><b>0,3<small>mm</small></b></a></li>
-      <li><a href="#tecnologia"><span class="u-mono">02 / Corpo</span><b>18<small>g</small></b></a></li>
-      <li><a href="#materiais"><span class="u-mono">03 / Sistemas</span><b>240<small>Hz</small></b></a></li>
+    <div class="livro" id="prova-livro">
+      <figure class="assina" data-seed="13">
+        <span class="assina__n">007</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Helena Braga</span>
+          <span class="assina__of">ilustradora</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="7932">
+        <span class="assina__n">036</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Caio Ferrari</span>
+          <span class="assina__of">arquiteto</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="15851">
+        <span class="assina__n">065</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Marina Sales</span>
+          <span class="assina__of">roteirista</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="23770">
+        <span class="assina__n">094</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Otávio Lins</span>
+          <span class="assina__of">designer de produto</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="31689">
+        <span class="assina__n">123</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Rita Aguiar</span>
+          <span class="assina__of">neurologista</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="39608">
+        <span class="assina__n">152</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Nuno Cardoso</span>
+          <span class="assina__of">compositor</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="47527">
+        <span class="assina__n">181</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Bia Tavares</span>
+          <span class="assina__of">editora</span>
+        </figcaption>
+      </figure>
+
+      <figure class="assina" data-seed="55446">
+        <span class="assina__n">210</span>
+        <div class="assina__tela">
+          <canvas class="assina__tinta" aria-hidden="true"></canvas>
+          <i class="assina__ponta" aria-hidden="true"></i>
+        </div>
+        <figcaption>
+          <span class="assina__nome">Ivo Mendes</span>
+          <span class="assina__of">cartunista</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <ul class="selos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> <b>30 dias</b> para devolver</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> <b>2 anos</b> de garantia</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16L17 5l3 3L9 19H6z"/></svg> Gravação do nome <b>inclusa</b></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></svg> <b>Frete grátis</b> para todo o Brasil</li>
     </ul>
+  </div>
+</section>
+<!-- ========================================================================
+     QUINTA DOBRA · O ULTIMATO
+     Fecho. Vídeo em tela cheia, lettering transparente do DS e um relógio
+     que corre de verdade até o fim do lote. Tudo centralizado.
+     ======================================================================== -->
+<section class="fim" id="filosofia" aria-labelledby="fim-title">
 
-    <div class="pad" id="assine-pad">
-      <canvas id="assine-canvas" aria-label="Área de assinatura: desenhe com o mouse ou com o dedo"></canvas>
-      <span class="pad__base" aria-hidden="true"></span>
-      <span class="pad__hint" id="assine-hint">Assine aqui</span>
+  <video class="fim__video" id="fim-video" muted loop playsinline preload="metadata"
+         poster="assets/raw_files/Pen_closing_poster.jpg" aria-hidden="true">
+    <source src="assets/raw_files/Pen_closing.mp4" type="video/mp4" />
+  </video>
+  <div class="fim__veu" aria-hidden="true"></div>
+  <div class="fim__grain" aria-hidden="true"></div>
+  <div class="fim__vinheta" aria-hidden="true"></div>
+
+  <div class="fim__wrap">
+    <span class="u-mono fim__label">05 / O ultimato</span>
+
+    <h2 class="fim__title" id="fim-title">
+      <span class="ln">Não existe lote 02.</span>
+    </h2>
+
+    <p class="fim__sub">
+      A série 01 são 240 unidades numeradas. Quando a última sair, o molde é
+      retirado e a ARTOOLS PEN não volta a ser feita neste formato.
+    </p>
+
+    <!-- Relógio do lote. As fitas de dígitos são montadas pelo JS. -->
+    <div class="relogio" id="fim-relogio" aria-hidden="true">
+      <div class="grupo"><div class="grupo__par" data-un="dias"></div><span class="grupo__rot">dias</span></div>
+      <span class="relogio__sep">:</span>
+      <div class="grupo"><div class="grupo__par" data-un="horas"></div><span class="grupo__rot">horas</span></div>
+      <span class="relogio__sep">:</span>
+      <div class="grupo"><div class="grupo__par" data-un="min"></div><span class="grupo__rot">min</span></div>
+      <span class="relogio__sep">:</span>
+      <div class="grupo"><div class="grupo__par" data-un="seg"></div><span class="grupo__rot">seg</span></div>
+    </div>
+    <p class="u-mono fim__micro" style="margin-top:0.75rem" id="fim-prazo">
+      Lote 01 encerra em
+    </p>
+
+    <div class="lote">
+      <div class="lote__topo">
+        <span>Unidades restantes</span>
+        <span><b id="lote-n">0</b> de 240</span>
+      </div>
+      <div class="lote__barra"><i id="lote-barra"></i></div>
     </div>
 
-    <div class="assine__hud">
-      <span class="u-mono"><b id="as-n">0</b> amostras</span>
-      <span class="u-mono"><b id="as-mm">0,00</b> mm</span>
-      <span class="u-mono"><b id="as-v">0</b> cm/s</span>
-      <span class="assine__acoes">
-        <button type="button" id="as-limpar" disabled>Limpar</button>
-        <button type="button" id="as-svg" disabled>Baixar .svg</button>
-      </span>
-    </div>
-
-    <div class="assine__cta" id="pre-venda">
+    <div class="fim__cta" id="pre-venda">
       <a class="cta" data-magnetic href="#pre-venda">
-        Reservar a AXIS
+        Garantir a minha
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6"/>
         </svg>
       </a>
-      <span class="u-mono assine__lote">
-        <i class="dot-live" aria-hidden="true"></i>Lote 01 · 240 unidades
+      <span class="fim__micro">
+        <i class="dot-live" aria-hidden="true"></i>Numeradas de 001 a 240 · gravação inclusa
       </span>
     </div>
 
-    <p class="assine__contato" id="contato">
-      Dúvidas antes de reservar? <a href="mailto:contato@axis.pen">contato@axis.pen</a>
+    <p class="fim__contato" id="contato">
+      Prefere falar antes? <a href="mailto:contato@artools.pen">contato@artools.pen</a>
     </p>
-
   </div>
 </section>
 </main>
@@ -1841,11 +2131,10 @@ a{color:inherit;text-decoration:none;}
   /* Sem GSAP (CDN bloqueado) o conteúdo precisa continuar de pé */
   if (!hasGSAP) {
     document.body.classList.add('no-motion');
-    /* A prancheta de assinatura não depende do GSAP: sem ela a quarta dobra
-       viraria uma caixa vazia. O exemplo entra sem animação, porque quem
-       o animava era justamente o ScrollTrigger que não existe aqui.      */
-    var prancheta = assinePad();
-    if (prancheta) prancheta.rodarDemo(false);
+    /* O relógio do lote é conteúdo: conta mesmo sem GSAP, só sem o rolar. */
+    relogioLote();
+    var vFim = document.querySelector('#fim-video');
+    if (vFim) { vFim.setAttribute('autoplay',''); vFim.play().catch(function(){}); }
     if (loader) loader.style.display = 'none';
     startVideoFallback();
     return;
@@ -2397,270 +2686,430 @@ a{color:inherit;text-decoration:none;}
   }
 
   /* ======================================================================
-     7.4 · QUARTA DOBRA · ASSINE
+     7.35 · QUARTA DOBRA · A PROVA
 
-     A prancheta é conteúdo, não enfeite: fica numa função separada da
-     animação de entrada, para continuar funcionando quando o GSAP não
-     carrega. Movimento reduzido também não a desliga, porque quem move
-     o traço é a pessoa, não a página.
+     Oito assinaturas geradas por código. Cada figura tem uma semente, e da
+     semente saem o número de traços, a inclinação, a amplitude e as
+     frequências: por isso nenhuma repete a outra. A espessura vem da
+     velocidade local da curva, a mesma regra da caneta.
      ====================================================================== */
-  function assinePad() {
-    var pad = $('#assine-pad'), cvs = $('#assine-canvas');
-    if (!pad || !cvs) return null;
-    var g = cvs.getContext('2d');
+  function provaFold() {
+    var sec = $('.prova');
+    if (!sec) return;
+    var figuras = $$('.assina', sec);
+    if (!figuras.length) return;
 
-    /* Estas constantes moram DENTRO da função de propósito. O caminho sem
-       GSAP chama assinePad() bem antes deste ponto do arquivo, e um var no
-       escopo de fora chegaria içado porém ainda sem valor: a largura viraria
-       NaN e a prancheta gravaria o gesto sem desenhar nada.              */
-    var VMAX_ASSINA = 900;    /* px/s em que o traço chega no mais fino    */
-    var W_MIN = 1.1, W_MAX = 4.4;
-    var PX_POR_MM = 4.6;
-    var PX_POR_CM = 37.8;     /* 1 cm a 96 dpi                             */
+    var VB_W = 300, VB_H = 110;      /* viewBox das telas de assinatura     */
+    var W_MIN = 0.9, W_MAX = 4.4;    /* espessura do traço, em unidades     */
 
-    var elN = $('#as-n'), elMm = $('#as-mm'), elV = $('#as-v');
-    var btLimpar = $('#as-limpar'), btSvg = $('#as-svg');
-
-    var W = 0, H = 0, dpr = 1;
-    var tracos = [], atual = null;
-    var demo = [], demoAte = 0, modo = 'demo', demoRaf = 0;
-    var nAmostras = 0, vMax = 0, mmAtual = 0;
-    var desenhando = false, ultimo = null, wSuave = W_MAX;
-
-    /* --- desenho ---------------------------------------------------------
-       Cada segmento vira um quadrilátero entre as duas larguras, mais um
-       círculo na ponta para arredondar a junta. É o que dá largura variável
-       dentro de um traço só, coisa que lineWidth não faz por segmento.   */
-    function segmento(a, b, alpha) {
-      var dx = b.x - a.x, dy = b.y - a.y;
-      var len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var nx = -dy / len, ny = dx / len;
-      g.save(); g.globalAlpha = alpha; g.fillStyle = '#1C1C1C';
-      g.beginPath();
-      g.moveTo(a.x + nx * a.w / 2, a.y + ny * a.w / 2);
-      g.lineTo(b.x + nx * b.w / 2, b.y + ny * b.w / 2);
-      g.lineTo(b.x - nx * b.w / 2, b.y - ny * b.w / 2);
-      g.lineTo(a.x - nx * a.w / 2, a.y - ny * a.w / 2);
-      g.closePath(); g.fill();
-      g.beginPath(); g.arc(b.x, b.y, b.w / 2, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
-    function pintar(pts, alpha) {
-      for (var i = 1; i < pts.length; i++) segmento(pts[i - 1], pts[i], alpha);
-    }
-    function repintar() {
-      if (!W || !H) return;
-      g.clearRect(0, 0, W, H);
-      if (modo === 'demo' && demo.length) pintar(demo.slice(0, demoAte), 0.18);
-      for (var i = 0; i < tracos.length; i++) pintar(tracos[i], 1);
+    /* gerador congruente linear: mesma semente, mesma assinatura sempre */
+    function sorteio(semente) {
+      var e = semente >>> 0;
+      return function () {
+        e = (Math.imul(e, 1664525) + 1013904223) >>> 0;
+        return (e >>> 8) / 0xFFFFFF;
+      };
     }
 
-    /* Assinatura de exemplo, só para mostrar o que a área faz. Sai da tela
-       no instante em que a pessoa encosta.                               */
-    function fazerDemo() {
-      var N = 190, DUR = 2.2;               /* como se levasse 2,2 s        */
-      var x0 = W * 0.20, x1 = W * 0.80, yb = H * 0.60, amp = H * 0.19;
-      var cru = [];
-      for (var i = 0; i <= N; i++) {
-        var t = i / N;
-        /* o seno no x faz a curva voltar sobre si mesma: é o que separa
-           uma assinatura de uma onda                                     */
-        cru.push({
-          x: x0 + (x1 - x0) * t + W * 0.036 * Math.sin(t * Math.PI * 4.2),
-          y: yb - amp * Math.sin(t * Math.PI * 2.35)
-                - amp * 0.42 * Math.sin(t * Math.PI * 5.9 + 1.2)
-                + amp * 0.16 * Math.sin(t * Math.PI * 11 + 0.3)
-        });
+    /* Uma passada de caneta escrevendo cursivo. Cada "letra" é um arco em
+       que o x AVANÇA mas também recua no meio: é esse recuo que faz o traço
+       cruzar consigo mesmo e virar laço, que é o que separa uma assinatura
+       de uma onda. Alturas sorteadas por letra dão as hastes e as caudas.  */
+    function curva(r) {
+      var pts = [], POR_LETRA = 26;
+      var letras = 5 + Math.floor(r() * 4);
+      var x0 = VB_W * 0.07;
+      var largura = VB_W * (0.72 + r() * 0.18);
+      var passo = largura / letras;
+      var base = VB_H * (0.66 + r() * 0.06);
+      var sobe = VB_H * (0.04 + r() * 0.12);
+      var entrada = VB_H * (0.34 + r() * 0.18);
+
+      for (var k = 0; k < letras; k++) {
+        var alt = (k === 0) ? entrada : VB_H * (0.11 + r() * 0.21);
+        var desce = (k > 0 && r() > 0.76) ? VB_H * 0.20 : 0;
+        var volta = passo * (0.20 + r() * 0.26);
+        for (var i = 0; i < POR_LETRA; i++) {
+          var t = i / POR_LETRA;
+          var p = (k + t) / letras;
+          pts.push({
+            x: x0 + passo * (k + t) - Math.sin(t * Math.PI * 2) * volta,
+            y: base - sobe * p
+                    - Math.sin(t * Math.PI) * alt
+                    + Math.sin(t * Math.PI * 2) * desce * 0.5
+          });
+        }
       }
-      /* A espessura sai da velocidade local, pela mesma conta que o traço
-         da pessoa usa: o exemplo demonstra a regra em vez de imitá-la.  */
-      var dt = DUR / N, pts = [], w = W_MAX * 0.7;
-      for (var j = 0; j < cru.length; j++) {
-        var a = cru[Math.max(0, j - 1)], b = cru[Math.min(cru.length - 1, j + 1)];
-        var dx = b.x - a.x, dy = b.y - a.y;
-        var vel = Math.sqrt(dx * dx + dy * dy) / (2 * dt);
-        var alvo = W_MAX - (W_MAX - W_MIN) * Math.min(vel / VMAX_ASSINA, 1);
-        w += (alvo - w) * 0.4;
-        pts.push({ x: cru[j].x, y: cru[j].y, w: w });
+      /* cauda: sai reto para a direita e sobe, como quem tira a caneta */
+      var xf = x0 + passo * letras, yf = base - sobe;
+      for (var j = 1; j <= 20; j++) {
+        var u = j / 20;
+        pts.push({ x: xf + u * VB_W * 0.11, y: yf - u * VB_H * 0.13 });
       }
       return pts;
     }
 
-    function medir() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = cvs.clientWidth; H = cvs.clientHeight;
-      if (!W || !H) return;
-      cvs.width = Math.round(W * dpr);
-      cvs.height = Math.round(H * dpr);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      demo = fazerDemo();
-      repintar();
-    }
-
-    function hud() {
-      if (elN) elN.textContent = String(nAmostras);
-      if (elMm) elMm.textContent = mmAtual.toFixed(2).replace('.', ',');
-      if (elV) elV.textContent = String(Math.round(vMax / PX_POR_CM));
-    }
-
-    /* --- gesto ------------------------------------------------------------ */
-    function ponto(e) {
-      var r = cvs.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
-    }
-
-    cvs.addEventListener('pointerdown', function (e) {
-      if (modo === 'demo') {
-        modo = 'user';
-        if (demoRaf) cancelAnimationFrame(demoRaf);
-        repintar();
+    /* rubrica: risco rápido da direita para a esquerda, por baixo do nome */
+    function rubrica(r) {
+      var pts = [], N = 64;
+      var xa = VB_W * (0.80 + r() * 0.12), xb = VB_W * (0.06 + r() * 0.10);
+      var y = VB_H * (0.88 + r() * 0.06), arco = VB_H * (0.06 + r() * 0.08);
+      for (var i = 0; i <= N; i++) {
+        var t = i / N;
+        pts.push({ x: xa + (xb - xa) * t, y: y - Math.sin(t * Math.PI) * arco });
       }
-      pad.classList.add('is-usado', 'is-ativo');
-      try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
-      desenhando = true;
-      var p = ponto(e);
-      wSuave = W_MAX * 0.78;
-      atual = [{ x: p.x, y: p.y, w: wSuave }];
-      tracos.push(atual);
-      ultimo = p; nAmostras++; mmAtual = wSuave / PX_POR_MM;
-      if (btLimpar) btLimpar.disabled = false;
-      if (btSvg) btSvg.disabled = false;
-      hud();
-    });
-
-    cvs.addEventListener('pointermove', function (e) {
-      if (!desenhando) return;
-      var p = ponto(e);
-      var dx = p.x - ultimo.x, dy = p.y - ultimo.y;
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (d < 1.1) return;                       /* ignora tremor de mão   */
-      var dt = Math.max((p.t - ultimo.t) / 1000, 0.001);
-      var vel = d / dt;
-      if (vel > vMax) vMax = vel;
-      /* mais rápido, mais fino. A suavização evita a espessura piscar de
-         um quadro para o outro.                                          */
-      var alvo = W_MAX - (W_MAX - W_MIN) * Math.min(vel / VMAX_ASSINA, 1);
-      wSuave += (alvo - wSuave) * 0.35;
-      var novo = { x: p.x, y: p.y, w: wSuave };
-      segmento(atual[atual.length - 1], novo, 1);
-      atual.push(novo);
-      ultimo = p; nAmostras++; mmAtual = wSuave / PX_POR_MM;
-      hud();
-    });
-
-    function encerrar(e) {
-      if (!desenhando) return;
-      desenhando = false; atual = null;
-      pad.classList.remove('is-ativo');
-      if (e) { try { cvs.releasePointerCapture(e.pointerId); } catch (err) {} }
+      return pts;
     }
-    cvs.addEventListener('pointerup', encerrar);
-    cvs.addEventListener('pointercancel', encerrar);
-    /* Nada de pointerleave: com captura, passar do limite da prancheta não
-       é soltar a caneta. O pointerup na janela é a rede de segurança para
-       quando a pessoa solta fora do documento.                          */
-    window.addEventListener('pointerup', encerrar);
 
-    if (btLimpar) btLimpar.addEventListener('click', function () {
-      tracos = []; nAmostras = 0; vMax = 0; mmAtual = 0;
-      modo = 'demo'; demoAte = demo.length;
-      pad.classList.remove('is-usado');
-      btLimpar.disabled = true;
-      if (btSvg) btSvg.disabled = true;
-      repintar(); hud();
+    /* Espessura pela velocidade local, calibrada NO PRÓPRIO traço: o divisor
+       sai do maior passo encontrado, e não de um número fixo. Com valor fixo
+       uma assinatura curta saía com espessura constante.                  */
+    function largura(pts) {
+      var passos = [], maior = 0.0001, i;
+      for (i = 0; i < pts.length; i++) {
+        var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d = pts[i].novo ? 0 : Math.sqrt(dx * dx + dy * dy) / 2;
+        passos.push(d);
+        if (d > maior) maior = d;
+      }
+      var w = W_MAX * 0.8;
+      for (i = 0; i < pts.length; i++) {
+        var alvo = W_MAX - (W_MAX - W_MIN) * Math.min(passos[i] / (maior * 0.82), 1);
+        w += (alvo - w) * 0.35;
+        pts[i].w = w;
+      }
+    }
+
+    function montar(fig) {
+      var r = sorteio(parseInt(fig.dataset.seed, 10) || 1);
+      var passadas = [curva(r)];
+      /* parte delas ganha rubrica, como acontece com gente de verdade */
+      if (r() > 0.55) passadas.push(rubrica(r));
+
+      var pts = [];
+      passadas.forEach(function (passada) {
+        passada.forEach(function (q, j) {
+          pts.push({ x: q.x, y: q.y, novo: j === 0 });   /* novo = tirou a caneta */
+        });
+      });
+      largura(pts);
+
+      fig._pts = pts;
+      fig._cv = $('.assina__tinta', fig);
+      fig._ctx = fig._cv.getContext('2d');
+      fig._ate = 0;
+      medir(fig);
+    }
+
+    /* O canvas desenha nas MESMAS unidades dos pontos (300 x 110) e com
+       escala uniforme. Esticar a caixa para preencher a célula engordaria
+       o traço num eixo só, e a caligrafia perderia o desenho da pena.    */
+    function medir(fig) {
+      var cv = fig._cv, ctx = fig._ctx;
+      var cw = cv.clientWidth, ch = cv.clientHeight;
+      if (!cw || !ch) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(cw * dpr);
+      cv.height = Math.round(ch * dpr);
+      var e = Math.min(cw / VB_W, ch / VB_H);
+      fig._e = e; fig._ox = 0; fig._oy = (ch - VB_H * e) / 2;
+      ctx.setTransform(dpr * e, 0, 0, dpr * e, dpr * fig._ox, dpr * fig._oy);
+      ctx.fillStyle = '#1C1C1C';
+    }
+
+    function segmento(ctx, a, b) {
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / len, ny = dx / len;
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * a.w / 2, a.y + ny * a.w / 2);
+      ctx.lineTo(b.x + nx * b.w / 2, b.y + ny * b.w / 2);
+      ctx.lineTo(b.x - nx * b.w / 2, b.y - ny * b.w / 2);
+      ctx.lineTo(a.x - nx * a.w / 2, a.y - ny * a.w / 2);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.w / 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function limpar(fig) {
+      var ctx = fig._ctx, cv = fig._cv;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
+      fig._ate = 0;
+    }
+
+    /* Desenho INCREMENTAL: só acrescenta o que falta desde o último quadro.
+       Recorte por retângulo não serviria aqui, porque em letra cursiva o x
+       recua dentro de cada laço e a revelação por x atropelaria o traço.  */
+    function revelar(fig, p) {
+      var pts = fig._pts;
+      if (!pts || !fig._e) return;
+      var ate = Math.max(0, Math.min(pts.length - 1, Math.round(p * (pts.length - 1))));
+      if (ate < fig._ate) limpar(fig);
+      for (var i = fig._ate + 1; i <= ate; i++) {
+        if (!pts[i].novo) segmento(fig._ctx, pts[i - 1], pts[i]);
+      }
+      fig._ate = ate;
+      var ponta = $('.assina__ponta', fig);
+      if (ponta) ponta.style.transform = 'translate3d(' +
+        (pts[ate].x * fig._e + fig._ox).toFixed(1) + 'px,' +
+        (pts[ate].y * fig._e + fig._oy).toFixed(1) + 'px,0)';
+    }
+
+    figuras.forEach(montar);
+
+    function estatico() {
+      figuras.forEach(function (f) { limpar(f); revelar(f, 1); });
+    }
+
+    if (reduced || isMobile) { estatico(); return; }
+
+    figuras.forEach(function (f) { revelar(f, 0); });
+    window.addEventListener('resize', function () {
+      figuras.forEach(function (f) {
+        var cheio = f._ate >= f._pts.length - 1;
+        medir(f); limpar(f); if (cheio) revelar(f, 1);
+      });
     });
 
-    /* --- exportar -------------------------------------------------------
-       A terceira dobra promete gesto vira vetor. Aqui isso é literal: o
-       mesmo cálculo de normais do desenho vira um path fechado por traço. */
-    function paraSVG() {
-      var partes = [];
-      for (var k = 0; k < tracos.length; k++) {
-        var p = tracos[k];
-        if (p.length < 2) continue;
-        var cima = [], baixo = [];
-        for (var i = 0; i < p.length; i++) {
-          var a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
-          var dx = b.x - a.x, dy = b.y - a.y;
-          var len = Math.sqrt(dx * dx + dy * dy) || 1;
-          var nx = -dy / len, ny = dx / len, h = p[i].w / 2;
-          cima.push((p[i].x + nx * h).toFixed(2) + ' ' + (p[i].y + ny * h).toFixed(2));
-          baixo.push((p[i].x - nx * h).toFixed(2) + ' ' + (p[i].y - ny * h).toFixed(2));
+    /* uma assinatura escreve depois da outra, em cascata */
+    function escrever(fig, atraso) {
+      var e = { p: 0 };
+      var ponta = $('.assina__ponta', fig);
+      return gsap.to(e, {
+        p: 1, duration: 1.15, ease: 'power1.inOut', delay: atraso,
+        onStart: function () { if (ponta) gsap.to(ponta, { opacity: 1, duration: 0.14 }); },
+        onUpdate: function () { revelar(fig, e.p); },
+        onComplete: function () { if (ponta) gsap.to(ponta, { opacity: 0, duration: 0.34 }); }
+      });
+    }
+
+    whenFontsReady(function () {
+      var alvos = null, sp = null;
+      if (hasSplit) {
+        try { sp = new SplitText('#prova-title', { type: 'chars' }); alvos = sp.chars; }
+        catch (e) { alvos = null; }
+      }
+      if (!alvos) alvos = [$('#prova-title')];
+
+      gsap.timeline({
+        scrollTrigger: { trigger: '.prova', start: 'top 70%', once: true },
+        defaults: { ease: CFG.ease }
+      })
+      .from('.prova__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from(alvos, {
+        opacity: 0, yPercent: 60, rotationX: -70, transformOrigin: '50% 100% -20px',
+        duration: 0.8, stagger: sp ? 0.015 : 0
+      }, 0.06)
+      .from('.prova__sub', { opacity: 0, y: 16, duration: 0.8 }, 0.34)
+      .from('.assina', { opacity: 0, y: 20, duration: 0.6, stagger: 0.06 }, 0.46)
+      .add(function () {
+        figuras.forEach(function (f, i) { escrever(f, i * 0.16); });
+      }, 0.62)
+      .from('.selos li', { opacity: 0, y: 14, duration: 0.6, stagger: 0.07 }, 2.1);
+    });
+
+    /* passar o mouse reescreve: o traço é código, então reproduzir é grátis */
+    figuras.forEach(function (fig) {
+      fig.addEventListener('pointerenter', function () {
+        if (fig._rodando && fig._rodando.isActive()) return;
+        fig._rodando = escrever(fig, 0);
+      });
+    });
+  }
+
+  /* ======================================================================
+     7.4 · QUINTA DOBRA · O ULTIMATO
+
+     O relógio é conteúdo, não enfeite: fica numa função própria que roda
+     mesmo sem GSAP e mesmo com movimento reduzido. Quem depende do GSAP é
+     só o rolar do dígito e a entrada da dobra.
+     ====================================================================== */
+  var RESTAM = 63, LOTE = 240;
+
+  /* Fim do mês corrente, 23:59:59. Alvo determinístico de propósito: um
+     contador por visitante seria um relógio falso, que reinicia para cada
+     um. Este é o mesmo para todo mundo e não expira.                     */
+  function fimDoLote() {
+    var a = new Date();
+    return new Date(a.getFullYear(), a.getMonth() + 1, 0, 23, 59, 59, 0);
+  }
+
+  function relogioLote() {
+    var raiz = $('#fim-relogio');
+    if (!raiz) return null;
+    var pares = $$('.grupo__par', raiz);
+    var podeRolar = !reduced && typeof gsap !== 'undefined';
+
+    /* A fita traz DOIS ciclos de 0 a 9 mais um 0 extra: 21 quadros.
+       O repouso do valor v fica no segundo ciclo, no índice 10+v. Isso dá
+       dez casas de sobra acima para o giro de entrada e uma casa abaixo
+       para o 9 virar 0 continuando a descer, como num odômetro.
+       E a posição é calculada sobre o TOTAL de quadros: yPercent é relativo
+       à altura da própria fita, não à do dígito, então -100% aqui moveria
+       os 21 quadros de uma vez.                                          */
+    var ITENS = 21;
+    function paraIndice(k) { return -(k * 100 / ITENS); }
+
+    pares.forEach(function (par) {
+      for (var d = 0; d < 2; d++) {
+        var cx = document.createElement('span');
+        cx.className = 'dig';
+        cx.dataset.v = '0';
+        var fita = document.createElement('span');
+        fita.className = 'dig__fita';
+        for (var n = 0; n < ITENS; n++) {
+          var i = document.createElement('i');
+          i.textContent = String(n % 10);
+          fita.appendChild(i);
         }
-        baixo.reverse();
-        partes.push('<path d="M' + cima.join(' L') + ' L' + baixo.join(' L') + ' Z"/>');
+        cx.appendChild(fita);
+        par.appendChild(cx);
       }
-      return '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W) +
-             '" height="' + Math.round(H) + '" viewBox="0 0 ' + Math.round(W) +
-             ' ' + Math.round(H) + '"><g fill="#1C1C1C">' + partes.join('') +
-             '</g></svg>';
-    }
-
-    if (btSvg) btSvg.addEventListener('click', function () {
-      if (!tracos.length) return;
-      var url = URL.createObjectURL(new Blob([paraSVG()], { type: 'image/svg+xml' }));
-      var a = document.createElement('a');
-      a.href = url; a.download = 'axis-assinatura.svg';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
 
-    medir();
-    window.addEventListener('resize', medir);
+    var digitos = $$('.dig', raiz);
+
+    function assentar(fita, k) {
+      if (podeRolar) gsap.set(fita, { yPercent: paraIndice(k) });
+      else fita.style.transform = 'translateY(' + paraIndice(k) + '%)';
+    }
+
+    function porDigito(cx, v, animar) {
+      var fita = cx.firstElementChild;
+      var antes = parseInt(cx.dataset.v, 10);
+      if (antes === v) return;
+      cx.dataset.v = String(v);
+      if (!animar || !podeRolar) { gsap.killTweensOf(fita); assentar(fita, 10 + v); return; }
+      /* O relógio manda na fita. Sem matar o tween anterior, o giro de
+         entrada, que é mais longo, continuaria escrevendo por cima e o
+         dígito pularia valores enquanto o relógio já tinha avançado.    */
+      gsap.killTweensOf(fita);
+      /* de 9 para 0 desce até o 0 extra do fim e volta sem transição */
+      var alvo = (v === 0 && antes === 9) ? 20 : 10 + v;
+      gsap.to(fita, {
+        yPercent: paraIndice(alvo), duration: 0.5, ease: CFG.ease,
+        onComplete: function () { if (alvo === 20) assentar(fita, 10); }
+      });
+    }
+
+    function pintar(animar) {
+      var falta = Math.max(0, fimDoLote() - new Date());
+      var s = Math.floor(falta / 1000);
+      var v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24,
+               Math.floor(s / 60) % 60, s % 60];
+      for (var g = 0; g < 4; g++) {
+        var txt = String(Math.min(v[g], 99)).padStart(2, '0');
+        porDigito(digitos[g * 2],     +txt[0], animar);
+        porDigito(digitos[g * 2 + 1], +txt[1], animar);
+      }
+    }
+
+    pintar(false);
+    setInterval(function () { pintar(true); }, 1000);
 
     return {
-      /* a demo se escreve sozinha quando a dobra aparece */
-      rodarDemo: function (animada) {
-        if (modo !== 'demo' || !demo.length) return;
-        if (!animada) { demoAte = demo.length; repintar(); return; }
-        demoAte = 0;
-        (function passo() {
-          demoAte += 3;
-          repintar();
-          if (demoAte < demo.length) demoRaf = requestAnimationFrame(passo);
-        })();
-      }
+      digitos: digitos,
+      valorAtual: function (i) { return parseInt(digitos[i].dataset.v, 10); },
+      /* usado no fim do giro de entrada: o horário pode ter avançado
+         enquanto os dígitos giravam                                     */
+      sincronizar: function () { pintar(false); },
+      /* o giro de entrada sobe dez casas: sai do mesmo dígito no primeiro
+         ciclo e desce até o repouso no segundo                           */
+      indicePartida: function (i) { return paraIndice(parseInt(digitos[i].dataset.v, 10)); },
+      indiceRepouso: function (i) { return paraIndice(10 + parseInt(digitos[i].dataset.v, 10)); }
     };
   }
 
-  function assineFold() {
-    var sec = $('.assine');
+  function fimFold() {
+    var sec = $('.fim');
     if (!sec) return;
-    var prancheta = assinePad();
+    var video = $('#fim-video');
+    var barra = $('#lote-barra');
+    var elN   = $('#lote-n');
 
+    var rel = relogioLote();
+
+    /* estático: número cheio, barra cheia, vídeo parado no pôster */
     if (reduced || isMobile) {
-      if (prancheta) prancheta.rodarDemo(false);
+      if (elN) elN.textContent = String(RESTAM);
+      if (barra) barra.style.transform = 'scaleX(' + (RESTAM / LOTE) + ')';
+      if (video && !reduced) { video.play().catch(function () {}); }
       return;
     }
 
+    if (barra) gsap.set(barra, { scaleX: 0 });
+
+    /* o vídeo só roda enquanto a dobra está na tela */
     ScrollTrigger.create({
-      trigger: '.assine', start: 'top 72%', once: true,
-      onEnter: function () { if (prancheta) prancheta.rodarDemo(true); }
+      trigger: '.fim', start: 'top bottom', end: 'bottom top',
+      onToggle: function (self) {
+        if (!video) return;
+        if (self.isActive) video.play().catch(function () {});
+        else video.pause();
+      }
+    });
+
+    /* respiro lento no vídeo, e o cursor desloca o quadro alguns pixels */
+    gsap.fromTo(video, { scale: 1.14 }, {
+      scale: 1.04, ease: 'none',
+      scrollTrigger: { trigger: '.fim', start: 'top bottom', end: 'bottom top', scrub: 1 }
+    });
+    var vx = gsap.quickTo(video, 'x', { duration: 0.9, ease: 'power3.out' });
+    var vy = gsap.quickTo(video, 'y', { duration: 0.9, ease: 'power3.out' });
+    sec.addEventListener('pointermove', function (e) {
+      var r = sec.getBoundingClientRect();
+      vx((e.clientX - r.left - r.width / 2) / r.width * -26);
+      vy((e.clientY - r.top - r.height / 2) / r.height * -18);
     });
 
     whenFontsReady(function () {
       var alvos = null, sp = null;
       if (hasSplit) {
-        try { sp = new SplitText('#assine-title', { type: 'chars' }); alvos = sp.chars; }
+        try { sp = new SplitText('#fim-title', { type: 'lines,chars' }); alvos = sp.chars; }
         catch (e) { alvos = null; }
       }
-      if (!alvos) alvos = [$('#assine-title')];
+      if (!alvos) alvos = $$('#fim-title .ln');
 
-      gsap.timeline({
-        scrollTrigger: { trigger: '.assine', start: 'top 72%', once: true },
+      var tl = gsap.timeline({
+        scrollTrigger: { trigger: '.fim', start: 'top 68%', once: true },
         defaults: { ease: CFG.ease }
       })
-      .from('.assine__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
+      .from('.fim__label', { opacity: 0, y: 14, duration: 0.7 }, 0)
       .from(alvos, {
-        opacity: 0, yPercent: 60, rotationX: -70, transformOrigin: '50% 100% -20px',
-        duration: 0.8, stagger: sp ? 0.016 : 0
+        opacity: 0, yPercent: 70, rotationX: -80, transformOrigin: '50% 100% -24px',
+        duration: 0.9, stagger: sp ? 0.014 : 0.1
       }, 0.06)
-      .from('.assine__sub', { opacity: 0, y: 16, duration: 0.8 }, 0.3)
-      .from('.recap li', { opacity: 0, y: 16, duration: 0.6, stagger: 0.08 }, 0.44)
-      .from('.pad', { opacity: 0, y: 26, duration: 0.9 }, 0.56)
-      .from('.assine__hud', { opacity: 0, y: 12, duration: 0.6 }, 0.86)
-      .from('.assine__cta', { opacity: 0, y: 18, duration: 0.7 }, 0.94)
-      .from('.assine__contato', { opacity: 0, duration: 0.6 }, 1.06);
+      .from('.fim__sub', { opacity: 0, y: 16, duration: 0.8 }, 0.4);
+
+      /* Os dígitos entram girando e assentam no valor real, como um painel
+         de aeroporto acertando o horário.                                */
+      if (rel) {
+        rel.digitos.forEach(function (cx, i) {
+          tl.fromTo(cx.firstElementChild,
+            { yPercent: rel.indicePartida(i) },
+            { yPercent: rel.indiceRepouso(i),
+              duration: 1.15 + i * 0.05, ease: 'power3.out' },
+            0.52 + i * 0.045);
+        });
+      }
+      /* o giro terminou: reancora no horário de agora, não no de quando a
+         linha do tempo foi montada                                       */
+      if (rel) tl.add(function () { rel.sincronizar(); }, 1.85);
+      tl.from('.grupo__rot,.relogio__sep,#fim-prazo', { opacity: 0, duration: 0.6, stagger: 0.03 }, 1.1)
+        .from('.lote', { opacity: 0, y: 14, duration: 0.6 }, 1.2)
+        .to(barra, { scaleX: RESTAM / LOTE, duration: 1.1, ease: 'power2.out' }, 1.3)
+        .from('.fim__cta', { opacity: 0, y: 18, duration: 0.7 }, 1.4)
+        .from('.fim__contato', { opacity: 0, duration: 0.6 }, 1.55);
+
+      /* o contador de unidades desce até o número real */
+      if (elN) {
+        var contador = { v: LOTE };
+        tl.to(contador, {
+          v: RESTAM, duration: 1.2, ease: 'power2.out', snap: { v: 1 },
+          onUpdate: function () { elN.textContent = String(Math.round(contador.v)); }
+        }, 1.3);
+      }
     });
   }
 
@@ -2675,7 +3124,7 @@ a{color:inherit;text-decoration:none;}
     video.style.display = 'block';
     video.setAttribute('preload', 'auto');
     video.removeAttribute('aria-hidden');
-    video.setAttribute('aria-label', 'A caneta AXIS.PEN escrevendo em um caderno.');
+    video.setAttribute('aria-label', 'A caneta ARTOOLS PEN escrevendo em um caderno.');
     var p = video.play();
     if (p && p.catch) { p.catch(function () { /* autoplay negado, tudo bem */ }); }
   }
@@ -2714,7 +3163,8 @@ a{color:inherit;text-decoration:none;}
       });
       anatomyFold();
       painelFold();
-      assineFold();
+      provaFold();
+      fimFold();
       if (!reduced) whenFontsReady(intro);
       return;
     }
@@ -2752,7 +3202,8 @@ a{color:inherit;text-decoration:none;}
         if (roPct) roPct.textContent = String(Math.round((71 / (CFG.frameCount - 1)) * 100));
       anatomyFold();
       painelFold();
-      assineFold();
+      provaFold();
+      fimFold();
         return;
       }
 
@@ -2761,7 +3212,8 @@ a{color:inherit;text-decoration:none;}
       buildScrollScene();
       anatomyFold();
       painelFold();
-      assineFold();
+      provaFold();
+      fimFold();
 
       /* o pin muda a altura do documento: o Lenis precisa saber */
       ScrollTrigger.refresh();
